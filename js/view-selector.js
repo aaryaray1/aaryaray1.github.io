@@ -1,4 +1,4 @@
-// Switches between constellation view and simplified view.
+// switches between constellation and simplified view
 
 const VIEW_STORAGE_KEY = 'portfolioViewMode';
 const VIEW_MODES = {
@@ -6,7 +6,7 @@ const VIEW_MODES = {
     SIMPLIFIED: 'simplified'
 };
 
-// Inline SVG rather than emoji, so the icons inherit text colour and scale cleanly.
+// inline svg not emoji, so the icons inherit text colour and scale
 const VIEW_ICONS = {
     [VIEW_MODES.CONSTELLATION]: `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"
@@ -31,7 +31,6 @@ const VIEW_ICONS = {
 function initViewSelector() {
     const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
 
-    // Check if user has a saved preference
     if (!savedView) {
         showViewSelectorModal();
     } else {
@@ -117,7 +116,6 @@ function applyViewMode(viewMode) {
         loadConstellationView();
     }
 
-    // Add the toggle button after applying view mode
     addViewToggleButton();
 }
 
@@ -125,7 +123,6 @@ function loadConstellationView() {
     const currentPage = getCurrentPage();
 
     if (currentPage === 'home') {
-        // Show constellation container
         const constellationContainer = document.querySelector('.constellation-container');
         if (constellationContainer) {
             constellationContainer.style.display = 'flex';
@@ -136,11 +133,9 @@ function loadConstellationView() {
             simplifiedContainer.style.display = 'none';
         }
     } else if (currentPage === 'projects') {
-        // Show projects constellation
         const constellationView = document.querySelector('.constellation-view');
         if (constellationView) {
             constellationView.style.display = 'flex';
-            // Re-render if needed
             const svg = document.getElementById('projectsConstellation');
             if (svg && svg.children.length === 0) {
                 window.initProjectConstellation?.();
@@ -158,7 +153,6 @@ function loadSimplifiedView() {
     const currentPage = getCurrentPage();
 
     if (currentPage === 'home') {
-        // Hide constellation container completely
         const constellationContainer = document.querySelector('.constellation-container');
         if (constellationContainer) {
             constellationContainer.style.display = 'none';
@@ -169,7 +163,6 @@ function loadSimplifiedView() {
             simplifiedContainer.style.display = 'block';
         }
     } else if (currentPage === 'projects') {
-        // Hide constellation view and show grid
         const constellationView = document.querySelector('.constellation-view');
         if (constellationView) {
             constellationView.style.display = 'none';
@@ -180,12 +173,12 @@ function loadSimplifiedView() {
         }
         setProjectsSubtitle(VIEW_MODES.SIMPLIFIED);
     } else if (currentPage === 'about') {
-        // The about page has no view selector but still reports simplified view.
+        // the about page has no selector but still reports simplified
         document.body.classList.add('simplified-view-active');
     }
 }
 
-// Keeps the projects subheading matched to whichever view is on screen.
+// keeps the projects subheading matched to the view on screen
 function setProjectsSubtitle(viewMode) {
     const subtitle = document.getElementById('projectsSubtitle');
     if (!subtitle) return;
@@ -218,7 +211,7 @@ function toggleViewMode() {
     location.reload();
 }
 
-// The toggle icon shows the view you would switch to, not the one you are in.
+// the icon shows the view you would switch to, not the one you are in
 function addViewToggleButton() {
     if (document.getElementById('viewToggleBtn')) {
         return;
@@ -241,16 +234,14 @@ function addViewToggleButton() {
     document.body.appendChild(toggleBtn);
 }
 
-// Initialize on document ready
 document.addEventListener('DOMContentLoaded', () => {
-    // Only show modal if we're on home or projects page
+    // modal only on home and projects
     const currentPage = getCurrentPage();
     if (currentPage === 'home' || currentPage === 'projects') {
         initViewSelector();
     }
 });
 
-// Make functions available globally
 window.portfolioViewSelector = {
     initViewSelector,
     getCurrentViewMode,

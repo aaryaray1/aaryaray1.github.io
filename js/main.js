@@ -1,18 +1,16 @@
-// Initialize constellation and interactions on page load
+// constellation and page bits on load
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('constellationCanvas');
     
     if (canvas) {
-        // Check if we're in simplified view mode
         const viewMode = localStorage.getItem('portfolioViewMode');
         
-        // Only render constellation if in constellation view or if no preference set yet
+        // constellation view only, or nothing picked yet
         if (!viewMode || viewMode === 'constellation') {
-            // Get a random real night-sky constellation and render it
             const constellation = getRandomConstellation();
             renderConstellation(constellation, canvas);
 
-            // Let visitors know which real constellation they're looking at
+            // name the real constellation on screen
             const skyLabel = document.getElementById('skyLabel');
             if (skyLabel) {
                 skyLabel.textContent = describeConstellation(constellation);
@@ -21,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Add smooth scroll behavior for in-page anchors
+    // smooth scroll for in-page anchors
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const targetSelector = this.getAttribute('href');

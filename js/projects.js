@@ -1,4 +1,4 @@
-// Project data for both the constellation and tile views.
+// project data for the constellation and the tiles
 const projects = [
     {
         id: 'captain-alex',
@@ -48,16 +48,15 @@ const projects = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Check if we're in simplified view mode
     const viewMode = localStorage.getItem('portfolioViewMode');
 
-    // Only render constellation if in constellation view or if no preference set yet
+    // constellation view only, or nothing picked yet
     if (!viewMode || viewMode === 'constellation') {
         initProjectConstellation();
     }
 });
 
-// Real star geometry from the homepage engine, one project per star.
+// real star geometry from the home engine, one project per star
 function initProjectConstellation() {
     const svg = document.getElementById('projectsConstellation');
     if (!svg) return;
@@ -76,28 +75,25 @@ function initProjectConstellation() {
     const skyLabel = document.getElementById('skyLabel');
     if (skyLabel) {
         skyLabel.textContent = describeConstellation(constellation);
-        // Trigger the fade-in transition on the next frame.
+        // fade in on the next frame
         requestAnimationFrame(() => skyLabel.classList.add('visible'));
     }
 }
 
 function showProjectCard(project) {
-    // Get the project card from HTML
     const projectCard = document.getElementById(project.id);
     if (!projectCard) return;
 
-    // Remove existing modal if present
     const existing = document.getElementById('projectModal');
     if (existing) existing.remove();
 
-    // Extract data from HTML card
+    // pull the copy back out of the card markup
     const header = projectCard.querySelector('.project-header h3');
     const year = projectCard.querySelector('.project-year');
     const description = projectCard.querySelector('.project-description');
     const techTags = projectCard.querySelectorAll('.tech-tag');
     const githubLink = projectCard.querySelector('.project-github');
 
-    // Create modal
     const modal = document.createElement('div');
     modal.id = 'projectModal';
     modal.className = 'project-modal';
@@ -129,12 +125,10 @@ function showProjectCard(project) {
 
     document.body.appendChild(modal);
 
-    // Close button handler
     modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
     modal.addEventListener('click', (e) => {
         if (e.target === modal) modal.remove();
     });
 
-    // Animation
     setTimeout(() => modal.classList.add('active'), 10);
 }

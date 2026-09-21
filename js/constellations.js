@@ -1,4 +1,4 @@
-// Real constellation geometry, coordinates and lines taken from star charts.
+// real constellation geometry, coordinates and lines off star charts
 const CONSTELLATION_DATA = {
     'Orion': {
         description: 'The Hunter',
@@ -621,7 +621,7 @@ const CONSTELLATION_DATA = {
     },
 };
 
-// Navigation links
+// nav links
 const NAV_LINKS = [
     { link: "about.html", label: "About Me" },
     { link: "projects.html", label: "Projects" },
@@ -632,7 +632,7 @@ const NAV_LINKS = [
     { link: "https://github.com/aaryaray1", label: "GitHub" }
 ];
 
-// Builds a constellation from the navigation links.
+// builds a constellation from the nav links
 const CONSTELLATIONS = (() => {
     const svgWidth = 800;
     const svgHeight = 600;
@@ -751,7 +751,7 @@ const CONSTELLATIONS = (() => {
         return connections;
     }
 
-    // Letter / "wacky" inspired shapes
+    // letter and wacky shapes
     function buildWShapeConnections() {
         const idx = (i) => ((i % count) + count) % count;
         const order = [0, 2, 1, 3, 2, 4].map(idx);
@@ -852,7 +852,7 @@ const CONSTELLATIONS = (() => {
         connections: buildWebConnections()
     });
 
-    // Extra rich patterns for more visual variety
+    // extra patterns for variety
     patterns.push({
         name: 'Radiant Web',
         description: '',
@@ -934,7 +934,7 @@ const CONSTELLATIONS = (() => {
     return patterns;
 })();
 
-// Farthest-point sampling for well-spread stars, returned in reading order.
+// farthest point sampling for well spread stars, in reading order
 function pickSpreadIndices(stars, count) {
     const total = stars.length;
     if (count >= total) return stars.map((star, index) => index);
@@ -977,28 +977,28 @@ function pickSpreadIndices(stars, count) {
         }
     }
 
-    // Reading order, so item 1 is not at the bottom of the figure.
+    // reading order, so item 1 is not at the bottom of the figure
     return chosen.sort((a, b) => (stars[a].y - stars[b].y) || (stars[a].x - stars[b].x));
 }
 
-// Maps `items` onto the stars of a random real constellation: geometry from the sky, content from the caller.
+// maps items onto a random real constellation, geometry from the sky, content from the caller
 function pickConstellationForItems(items, opts = {}) {
     const names = Object.keys(CONSTELLATION_DATA);
     const itemCount = items.length;
 
-    // If we somehow have no real data, fall back to the old procedural patterns.
+    // no real data, so fall back to the procedural patterns
     if (!names.length) {
         const fallbackIndex = Math.floor(Math.random() * CONSTELLATIONS.length);
         return CONSTELLATIONS[fallbackIndex];
     }
 
-    // Prefer shapes with enough stars that no item has to be dropped.
+    // prefer shapes with enough stars that no item is dropped
     const eligibleNames = names.filter((name) => {
         const starCount = (CONSTELLATION_DATA[name].stars || []).length;
         return starCount >= itemCount;
     });
 
-    // Nothing big enough exists, so fall back to whichever shapes have the most stars.
+    // nothing big enough, so take whichever shapes have the most stars
     let chosenPool = eligibleNames;
     if (!chosenPool.length) {
         const maxStars = Math.max(
@@ -1009,7 +1009,7 @@ function pickConstellationForItems(items, opts = {}) {
         );
     }
 
-    // Avoid very elongated shapes when a roomier alternative exists; labels need the width.
+    // avoid very elongated shapes when a roomier one exists, labels need width
     if (chosenPool.length > 1 && itemCount >= 7) {
         const roomy = chosenPool.filter((name) => {
             const stars = CONSTELLATION_DATA[name].stars || [];
@@ -1028,7 +1028,7 @@ function pickConstellationForItems(items, opts = {}) {
     const baseStars = data.stars || [];
     const baseCount = baseStars.length || 1;
 
-    // Picks a prioritised subset when there are more items than stars.
+    // picks a prioritised subset when there are more items than stars
     function getPrioritizedItems(maxCount) {
         const preferredOrder = opts.priorityLabels || [];
         const selected = [];
@@ -1054,7 +1054,7 @@ function pickConstellationForItems(items, opts = {}) {
     const itemsForThisConstellation =
         baseCount >= itemCount ? items : getPrioritizedItems(baseCount);
 
-    // The full pattern always renders; spare stars stay as unlabelled points, and items go to well-spread stars.
+    // the full pattern always renders, spare stars stay unlabelled
     const carriers = pickSpreadIndices(baseStars, itemsForThisConstellation.length);
     const itemForStar = new Map();
     carriers.forEach((starIndex, n) => itemForStar.set(starIndex, itemsForThisConstellation[n]));
@@ -1080,7 +1080,7 @@ function pickConstellationForItems(items, opts = {}) {
         };
     });
 
-    // Every real connection renders - the full outline always shows.
+    // every real connection renders, the outline always shows
     const connections = (data.lines || []).map(([a, b]) => [a, b]);
 
     return {
@@ -1091,14 +1091,14 @@ function pickConstellationForItems(items, opts = {}) {
     };
 }
 
-// The home page constellation, built from the site's nav links.
+// the home constellation, built from the nav links
 function getRandomConstellation() {
     return pickConstellationForItems(NAV_LINKS, {
         priorityLabels: ['About Me', 'Projects', 'LinkedIn', 'GitHub', 'Kaggle']
     });
 }
 
-// One-line description of a constellation, e.g. "Orion: The Hunter".
+// one line description, e.g. Orion: The Hunter
 function describeConstellation(constellation) {
     if (!constellation || !constellation.name) return '';
     return constellation.description
@@ -1106,7 +1106,7 @@ function describeConstellation(constellation) {
         : constellation.name;
 }
 
-/* Target on-screen sizes in CSS pixels, converted to viewBox units by `metricsFor`. */
+// target sizes in css px, converted to viewBox units by metricsFor
 const STAR_RADIUS_PX = 9;      // the visible star
 const STAR_HIT_RADIUS_PX = 22; // the (invisible) pointer target
 const DECOR_RADIUS_PX = 4;     // stars that only complete the outline
@@ -1116,11 +1116,11 @@ const LABEL_GAP_BELOW_PX = 30;
 const LABEL_GAP_SIDE_PX = 16;   // clearance when a caption sits beside a star
 const STAR_HALO_PX = 6;         // the glow around a star, which text must clear
 
-/* Half the average glyph advance, in em, measured against rendered IBM Plex Sans. */
+// half the average glyph advance in em, measured on ibm plex sans
 const GLYPH_HALF_EM = 0.33;
 const EDGE_PADDING_PX = 10;    // breathing room at the canvas edge
 
-// Derives the viewBox and every metric from the SVG's real on-screen size.
+// derives the viewBox and every metric from the real on-screen size
 function metricsFor(svg) {
     const box = svg.getBoundingClientRect();
     const boxW = box.width || 800;
@@ -1129,7 +1129,7 @@ function metricsFor(svg) {
     const vbHeight = 600;
     // viewBox units per screen pixel
     const unit = vbHeight / boxH;
-    // Must match the container's aspect ratio exactly, or preserveAspectRatio letterboxes the drawing.
+    // must match the container aspect ratio, or preserveAspectRatio letterboxes it
     const vbWidth = Math.round(vbHeight * (boxW / boxH));
 
     const labelSize = LABEL_SIZE_PX * unit;
@@ -1150,7 +1150,7 @@ function metricsFor(svg) {
     };
 }
 
-// Shortens a caption at a word boundary; the full label still drives the click target.
+// shortens a caption at a word boundary, the full label still drives the click
 function truncateLabel(text, maxChars = 18) {
     if (!text || text.length <= maxChars) return text;
     const cut = text.slice(0, maxChars);
@@ -1159,7 +1159,7 @@ function truncateLabel(text, maxChars = 18) {
     return `${trimmed.trimEnd()}…`;
 }
 
-/* Caption positions tried around a star, best-reading sides first. */
+// caption positions tried round a star, best reading sides first
 const LABEL_SIDES = [
     { dx: 0, dy: 1, anchor: 'middle' },
     { dx: 0, dy: -1, anchor: 'middle' },
@@ -1175,10 +1175,10 @@ const LABEL_SIDES = [
     { dx: -0.55, dy: -1, anchor: 'end' }
 ];
 
-/* Distances at which a caption is tried, as multiples of the base gap. */
+// distances a caption is tried at, as multiples of the base gap
 const LABEL_RINGS = [1, 1.5, 2.1];
 
-/* Collision costs; at or above COST_CONFLICT the caption could not be placed. */
+// collision costs, at or above COST_CONFLICT the caption did not fit
 const COST_OFF_CANVAS = 1000;
 const COST_OVER_LABEL = 150;
 const COST_OVER_STAR = 150;
@@ -1190,7 +1190,7 @@ function boxesOverlap(a, b, pad) {
              a.bottom + pad < b.top || b.bottom + pad < a.top);
 }
 
-// Stars are fixed, so captions do the accommodating: each takes the emptiest side that clears everything.
+// stars are fixed, so captions take the emptiest side that clears everything
 function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
     const placements = new Array(stars.length).fill(null);
     const placed = [];
@@ -1198,18 +1198,18 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
     const pad = m.labelSize * 0.18;
     const edge = m.labelSize * 0.4;
 
-    // Stars and their glow are obstacles too, including the caption's own star.
+    // stars and their glow are obstacles too, including the caption own star
     const starBoxes = stars.map((star) => {
         const dim = star.decorative || !star.label;
         const r = (dim ? m.decorRadius : m.starRadius) + (dim ? 0 : m.starHalo) + pad;
         return {
             left: star.tx - r, right: star.tx + r, top: star.ty - r, bottom: star.ty + r,
-            // Clipping a bright star is the worst case; clipping a dim point barely shows.
+            // clipping a bright star is the worst, clipping a dim point barely shows
             cost: dim ? COST_OVER_DIM_STAR : COST_OVER_STAR
         };
     });
 
-    // Longest captions first, while there is still room to place them.
+    // longest captions first, while there is still room
     const order = stars
         .map((star, index) => index)
         .filter((index) => stars[index].label && !stars[index].decorative)
@@ -1221,7 +1221,7 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
         const halfW = text.length * m.labelCharHalf;
         const height = m.labelSize * 1.15;
 
-        // Sum the inverse-square pull of nearby stars and head the opposite way.
+        // sum the inverse square pull of nearby stars and head the other way
         let crowdX = 0;
         let crowdY = 0;
         stars.forEach((other, j) => {
@@ -1240,14 +1240,14 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
         const candidates = LABEL_SIDES.map((side, rank) => {
             const len = Math.hypot(side.dx, side.dy) || 1;
             const align = (side.dx / len) * awayX + (side.dy / len) * awayY;
-            // Alignment with the empty direction decides, biased to better-reading sides.
+            // alignment with the empty direction decides, biased to better sides
             return { side, score: align - rank * 0.02 };
         }).sort((a, b) => b.score - a.score);
 
         let best = null;
         let bestPenalty = Infinity;
 
-        // Each side is tried at increasing distances, which is what lets a crowded figure resolve.
+        // each side tried at increasing distances, what lets a crowded figure resolve
         for (let r = 0; r < LABEL_RINGS.length && bestPenalty > 0; r++) {
             const ring = LABEL_RINGS[r];
 
@@ -1265,16 +1265,16 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
                 const box = { left, right: left + halfW * 2, top, bottom: top + height };
 
                 let penalty = 0;
-                // Off-canvas is disqualifying: a clipped caption is unreadable.
+                // off canvas is disqualifying, a clipped caption is unreadable
                 if (box.left < edge || box.right > svgWidth - edge ||
                     box.top < edge || box.bottom > svgHeight - edge) {
                     penalty += COST_OFF_CANVAS;
                 }
-                // Text over a caption and over a star are equally unreadable.
+                // text over a caption and over a star are equally unreadable
                 placed.forEach((other) => { if (boxesOverlap(box, other, pad)) penalty += COST_OVER_LABEL; });
                 starBoxes.forEach((sb) => { if (boxesOverlap(box, sb, 0)) penalty += sb.cost; });
 
-                // Nudge towards the nearer rings when nothing is clean.
+                // nudge towards the nearer rings when nothing is clean
                 const adjusted = penalty === 0 ? 0 : penalty + r * 4;
 
                 if (adjusted < bestPenalty) {
@@ -1285,7 +1285,7 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
             }
         }
 
-        // Last resort: nothing was clean, so at least keep it on the canvas.
+        // last resort, nothing was clean so at least keep it on canvas
         if (bestPenalty >= COST_OFF_CANVAS) {
             const shiftX = Math.min(0, svgWidth - edge - best.box.right) +
                            Math.max(0, edge - best.box.left);
@@ -1301,7 +1301,7 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
             };
         }
 
-        // Clipping a dim point is acceptable; a caption or a bright star is not.
+        // clipping a dim point is fine, a caption or a bright star is not
         if (bestPenalty >= COST_CONFLICT) conflicts++;
 
         placed.push(best.box);
@@ -1311,7 +1311,7 @@ function placeLabels(m, stars, svgWidth, svgHeight, labelChars) {
     return { placements: placements, conflicts: conflicts };
 }
 
-// Retries the layout, shortening text then reducing type, until every caption fits cleanly.
+// retries the layout, shortening text then type, until every caption fits
 function layoutLabels(stars, m, svgWidth, svgHeight) {
     let chars = 18;
     let size = m.labelSize;
@@ -1328,7 +1328,7 @@ function layoutLabels(stars, m, svgWidth, svgHeight) {
         }
         if (trial.conflicts === 0) break;
 
-        // Shorten before shrinking: an abbreviated name beats an unreadable one.
+        // shorten before shrinking, an abbreviated name beats an unreadable one
         if (chars > 10) chars -= 3;
         else if (size > m.labelSize * 0.72) size *= 0.9;
         else break;
@@ -1337,14 +1337,13 @@ function layoutLabels(stars, m, svgWidth, svgHeight) {
     return best;
 }
 
-// Renders a constellation into an SVG; onStarClick defaults to following `star.link`.
+// renders into an svg, onStarClick defaults to following star.link
 function renderConstellation(constellation, svg, options = {}) {
     const { onStarClick } = options;
 
-    // Clear existing content
     svg.innerHTML = '';
 
-    // Remembered so a resize re-renders the same constellation at the new size.
+    // remembered so a resize re-renders the same constellation at the new size
     svg.__constellation = { constellation, options };
 
     const m = metricsFor(svg);
@@ -1356,7 +1355,7 @@ function renderConstellation(constellation, svg, options = {}) {
         return;
     }
 
-    // Compute bounding box of the raw star coordinates
+    // bounding box of the raw star coordinates
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -1372,14 +1371,14 @@ function renderConstellation(constellation, svg, options = {}) {
     const rawWidth = maxX - minX || 1;
     const rawHeight = maxY - minY || 1;
 
-    // Longest label on screen, which sets the outer margin and inter-star spacing.
+    // longest label sets the outer margin and the spacing between stars
     const longestLabel = constellation.stars.reduce(
         (max, star) => Math.max(max, truncateLabel(star.label || '').length),
         0
     );
     const labelHalfWidth = (longestLabel * m.labelCharHalf) + m.edgePadding; // ~half a caption
 
-    // Centred with a margin wide enough that an edge star's caption stays on canvas.
+    // centred with a margin wide enough to keep an edge caption on canvas
     const margin = Math.max(m.hitRadius * 1.6, labelHalfWidth);
     const scale = Math.min(
         (svgWidth - 2 * margin) / rawWidth,
@@ -1389,20 +1388,19 @@ function renderConstellation(constellation, svg, options = {}) {
     const offsetX = (svgWidth - rawWidth * scale) / 2 - minX * scale;
     const offsetY = (svgHeight - rawHeight * scale) / 2 - minY * scale;
 
-    // Precompute transformed positions so shapes are bigger and centered
+    // transformed positions up front, so shapes are bigger and centred
     const transformedStars = constellation.stars.map((star) => ({
         ...star,
         tx: star.x * scale + offsetX,
         ty: star.y * scale + offsetY
     }));
 
-    // Nothing moves the stars from here: the transform is a uniform scale plus translation.
+    // nothing moves the stars from here, the transform is scale plus translate
 
-    // Create a group for lines
     const linesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     linesGroup.setAttribute('class', 'constellation-lines');
 
-    // Every line the chart draws; filtering these removes the hub stars shapes depend on.
+    // every line the chart draws, filtering removes hub stars shapes depend on
     const connections = (constellation.connections || []).filter(
         ([a, b]) => transformedStars[a] && transformedStars[b]
     );
@@ -1424,25 +1422,22 @@ function renderConstellation(constellation, svg, options = {}) {
 
     svg.appendChild(linesGroup);
 
-    // Create a group for stars and labels
     const starsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     starsGroup.setAttribute('class', 'stars-group');
 
-    // Captions fit around the fixed stars, which is where crowding gets resolved.
+    // captions fit round the fixed stars, where crowding gets resolved
     const layout = layoutLabels(transformedStars, m, svgWidth, svgHeight);
     const placements = layout.placements;
     m.labelSize = layout.size;
 
-    // Draw stars
     transformedStars.forEach((star, index) => {
         const isDecorative = !!star.decorative || !star.label;
 
-        // Create a group for this star and its label
         const starGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         starGroup.setAttribute('class', isDecorative ? 'star-group star-group-decorative' : 'star-group');
         starGroup.style.cursor = !isDecorative && (onStarClick || star.link) ? 'pointer' : 'default';
 
-        // Interactive stars get a generous invisible hit target plus a small visible disc.
+        // interactive stars get a big invisible hit target plus a small visible disc
         const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         core.setAttribute('cx', star.tx);
         core.setAttribute('cy', star.ty);
@@ -1467,13 +1462,12 @@ function renderConstellation(constellation, svg, options = {}) {
             if (star.link) circle.setAttribute('data-link', star.link);
         }
 
-        // Tooltip shows the item label, or the real star's name when there is none.
+        // tooltip shows the item label, or the real star name when there is none
         const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
         titleEl.textContent = star.label || star.name || '';
         circle.appendChild(titleEl);
 
         if (!isDecorative) {
-            // Add click handler
             circle.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (onStarClick) {
@@ -1481,7 +1475,7 @@ function renderConstellation(constellation, svg, options = {}) {
                     return;
                 }
                 if (star.link) {
-                    // Check if it's an external link (LinkedIn, Kaggle, GitHub)
+                    // external link
                     if (star.link.startsWith('http')) {
                         window.open(star.link, '_blank');
                     } else {
@@ -1490,7 +1484,6 @@ function renderConstellation(constellation, svg, options = {}) {
                 }
             });
 
-            // Add hover effect to show label
             circle.addEventListener('mouseenter', () => {
                 const label = starGroup.querySelector('.constellation-label');
                 if (label) {
@@ -1506,19 +1499,19 @@ function renderConstellation(constellation, svg, options = {}) {
             });
         }
 
-        // The visible star sits under the hit target.
+        // the visible star sits under the hit target
         starGroup.appendChild(core);
         if (circle !== core) starGroup.appendChild(circle);
 
         if (!isDecorative) {
-            // Placed opposite the closest neighbour so adjacent captions do not collide.
+            // placed opposite the closest neighbour so captions do not collide
             const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             const place = placements[index];
             label.setAttribute('x', place.x);
             label.setAttribute('y', place.y);
-            // Inline styles, since a stylesheet rule would beat a presentation attribute.
+            // inline styles, a stylesheet rule would beat a presentation attribute
             label.style.textAnchor = place.anchor;
-            // Inline style, or the inherited body font-size would shrink every caption.
+            // inline style, or the inherited body font-size would shrink every caption
             label.style.fontSize = m.labelSize + 'px';
             label.setAttribute('text-anchor', place.anchor);
             label.setAttribute('class', 'constellation-label');
@@ -1535,7 +1528,7 @@ function renderConstellation(constellation, svg, options = {}) {
 
 }
 
-/* Re-renders when the box changes size, without ever re-picking the constellation. */
+// re-renders when the box changes size, never re-picks the constellation
 (function watchConstellationSize() {
     if (typeof window === 'undefined') return;
 
@@ -1549,7 +1542,7 @@ function renderConstellation(constellation, svg, options = {}) {
         const { width, height } = svg.getBoundingClientRect();
         if (height < 1 || width < 1) return;
 
-        // Re-rendering does not change the box, so this cannot loop.
+        // re-rendering does not change the box, so this cannot loop
         const previous = lastSize.get(svg);
         if (previous && Math.abs(previous.width - width) < 2 && Math.abs(previous.height - height) < 2) {
             return;
@@ -1563,14 +1556,14 @@ function renderConstellation(constellation, svg, options = {}) {
         document.querySelectorAll(SELECTOR).forEach(redraw);
     }
 
-    // Window resize is the guaranteed signal and covers the common case.
+    // window resize is the guaranteed signal and covers the common case
     let timer = 0;
     window.addEventListener('resize', () => {
         clearTimeout(timer);
         timer = setTimeout(redrawAll, 180);
     });
 
-    // Catches a container reflowing without the window changing; `lastSize` keeps it idempotent.
+    // catches a container reflow without a window change, lastSize keeps it idempotent
     if (typeof ResizeObserver === 'function') {
         const observer = new ResizeObserver((entries) => {
             entries.forEach((entry) => redraw(entry.target));
@@ -1583,7 +1576,7 @@ function renderConstellation(constellation, svg, options = {}) {
         }
     }
 
-    // The web font lands after first paint and reflows the hero.
+    // the web font lands after first paint and reflows the hero
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(redrawAll).catch(() => {});
     }

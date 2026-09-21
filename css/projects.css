@@ -1,4 +1,4 @@
-/* Projects page: constellation view, tile view, project dialog. Tokens come from styles.css. */
+/* projects page, constellation view, tiles, dialog, tokens come from styles.css */
 
 .projects-container {
     max-width: 1180px;
@@ -25,7 +25,7 @@
     margin: 0 auto;
 }
 
-/* Constellation view */
+/* constellation view */
 
 .constellation-view {
     display: flex;
@@ -35,14 +35,14 @@
     animation: riseIn 0.9s var(--ease) 0.12s both;
 }
 
-/* Not a single-screen flex column like the home page, so height is explicit. */
+/* not a one screen flex column like home, so height is explicit */
 #projectsConstellation {
     cursor: crosshair;
     flex: none;
     height: clamp(340px, 52vh, 660px);
 }
 
-/* Tile view */
+/* tile view */
 
 .projects-grid {
     display: grid;
@@ -90,7 +90,7 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--mauve);
-    /* Mauve is less luminous than the violet it replaced, so it sits higher. */
+    /* mauve is less luminous than the violet it replaced, so it sits higher */
     opacity: 0.72;
     white-space: nowrap;
 }
@@ -137,7 +137,7 @@
     color: #fff;
 }
 
-/* Project dialog, opened from a star */
+/* project dialog, opened from a star */
 
 .project-modal {
     position: fixed;
@@ -255,7 +255,7 @@
     color: #fff;
 }
 
-/* Scrollbar inside the dialog */
+/* scrollbar inside the dialog */
 .project-modal-content::-webkit-scrollbar {
     width: 6px;
 }
@@ -273,7 +273,7 @@
     background: rgba(211, 169, 214, 0.45);
 }
 
-/* Responsive */
+/* responsive */
 
 @media (max-width: 768px) {
     .projects-grid {

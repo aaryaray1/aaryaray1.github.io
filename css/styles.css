@@ -1,13 +1,13 @@
-/* Base layer: design tokens, typography, the night sky, page furniture. */
+/* tokens, type, the sky, page furniture */
 
 :root {
-    /* --- Palette -------------------------------------------------------- */
+    /* palette */
     --violet-100: #DCD9FA;
     --violet-200: #C2BFF0;
     --violet-400: #9D4EDD;
     --violet-600: #6A47AA;
 
-    /* Lavender and mauve are the accent voice: small marks, captions, the colour inside a glow. */
+    /* accent voice, small marks and the colour inside a glow */
     --lavender:   #CBB6F2;
     --mauve:      #D3A9D6;
     --mauve-deep: #8E5B92;
@@ -22,19 +22,19 @@
     --hairline:   rgba(194, 191, 240, 0.13);
     --hairline-2: rgba(206, 182, 236, 0.30);
 
-    /* Aliases kept so older selectors and any inline usage stay valid. */
+    /* aliases, keeps older selectors working */
     --light-purple: var(--violet-200);
     --deep-purple:  var(--violet-600);
     --accent:       var(--violet-400);
     --text-color:   var(--ink);
     --dark-bg:      var(--void);
 
-    /* --- Type ----------------------------------------------------------- */
+    /* type */
     --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
     --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Fluid scale - one source of truth for every size on the site. */
+    /* fluid scale, one source of truth for every size */
     --t-micro: clamp(0.68rem, 0.65rem + 0.14vw, 0.76rem);
     --t-small: clamp(0.82rem, 0.79rem + 0.16vw, 0.9rem);
     --t-body:  clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
@@ -44,7 +44,7 @@
     --t-h2:    clamp(2.2rem, 1.6rem + 2.6vw, 3.6rem);
     --t-h1:    clamp(2.5rem, 1.6rem + 3.8vw, 4.75rem);
 
-    /* --- Space & shape --------------------------------------------------- */
+    /* space and shape */
     --gutter: clamp(1.25rem, 4vw, 2.5rem);
     --block:  clamp(2.5rem, 6vw, 5rem);
     --radius: 14px;
@@ -54,7 +54,7 @@
     --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 
-    /* Resting position of the black hole, shared with the transition keyframes. */
+    /* where the black hole sits, shared with the transition keyframes */
     --bh-top: 2rem;
     --bh-left: 2.25rem;
 }
@@ -110,7 +110,7 @@ a {
     border-radius: 4px;
 }
 
-/* Typography primitives */
+/* type primitives */
 
 h1, h2, h3 {
     font-family: var(--font-display);
@@ -132,7 +132,7 @@ h4 {
     letter-spacing: -0.005em;
 }
 
-/* Small mono line above a heading: captions, years, tech tags, footer text. */
+/* small mono line above a heading */
 .kicker {
     font-family: var(--font-mono);
     font-size: var(--t-micro);
@@ -151,15 +151,15 @@ h4 {
     max-width: 46ch;
 }
 
-/* The sky: two canvases from js/starfield.js, plus a veil that keeps text legible. */
+/* two canvases from js/starfield.js plus a veil that keeps text legible */
 
 .stars-background {
     position: fixed;
-    /* Bled past the viewport so the pointer parallax never exposes an edge. */
+    /* bled past the viewport so parallax never shows an edge */
     inset: -32px;
     z-index: 0;
     pointer-events: none;
-    /* Fallback tint for the moment before the canvas paints (or without JS). */
+    /* tint for before the canvas paints, or no js */
     background:
         radial-gradient(ellipse 120% 70% at 50% -5%, #0C0922 0%, transparent 62%),
         var(--void);
@@ -179,7 +179,7 @@ h4 {
     pointer-events: none;
 }
 
-/* Home: a gentle hollow behind the hero so the constellation reads first. */
+/* home, a hollow behind the hero so the constellation reads first */
 .home-page .sky-veil {
     background: radial-gradient(ellipse 60% 42% at 50% 34%, rgba(4, 3, 10, 0.62), transparent 74%);
 }
@@ -188,7 +188,7 @@ h4 {
     background: radial-gradient(ellipse 62% 46% at 50% 40%, rgba(4, 3, 10, 0.6), transparent 78%);
 }
 
-/* About: the veil is sized to the reading column, so the sky stays bright at the edges. */
+/* about, veil sized to the reading column so the edges stay bright */
 .about-page .sky-veil {
     background:
         radial-gradient(ellipse 660px 58% at 50% 46%,
@@ -198,7 +198,7 @@ h4 {
         linear-gradient(180deg, rgba(3, 2, 9, 0.42), rgba(3, 2, 9, 0.1) 32%, rgba(3, 2, 9, 0.5));
 }
 
-/* On a phone the veil covers everything, so it eases off and text-shadow carries the contrast. */
+/* on a phone the veil eases off, text-shadow carries the contrast */
 @media (max-width: 768px) {
     .about-page .sky-veil {
         background:
@@ -210,7 +210,7 @@ h4 {
     }
 }
 
-/* Black hole: the home control */
+/* black hole, the home control */
 
 .black-hole-home {
     position: fixed;
@@ -236,7 +236,7 @@ h4 {
     box-shadow: 0 0 28px rgba(211, 169, 214, 0.8), 0 0 60px rgba(157, 78, 221, 0.4);
 }
 
-/* Accretion disc */
+/* accretion disc */
 .black-hole-home::before {
     content: '';
     position: absolute;
@@ -268,7 +268,6 @@ h4 {
     box-shadow: 0 0 22px rgba(206, 182, 236, 0.35), 0 0 56px rgba(160, 96, 168, 0.42);
     opacity: 0.36;
     filter: blur(1px);
-    mix-blend-mode: screen;
     pointer-events: none;
     animation: accretionHalo 34s linear infinite;
 }
@@ -283,7 +282,7 @@ h4 {
     100% { transform: translate(-50%, -50%) scale(1) rotate(-360deg); opacity: 0.32; }
 }
 
-/* Page transition. js/blackhole.js drives the spiral; this is the hole's own reaction. */
+/* page transition, js/blackhole.js drives the spiral, this is the hole reacting */
 
 .page-sucked {
     overflow: hidden;
@@ -295,18 +294,46 @@ h4 {
     pointer-events: none;
 }
 
-/* The containers clip by design; nothing on its way out should be cut off. */
-.page-sucked .constellation-container {
+/* the sky canvas and the constellation clip, nothing on the way out should be cut */
+.page-sucked .constellation-container,
+.page-sucked svg {
     overflow: visible;
 }
 
-/* Nothing left to protect, and it would sit still over a sky that is turning. */
+/* a word that keeps its place in the line */
+.bh-word {
+    display: inline-block;
+}
+
+/* the letter or word that falls */
+.bh-bit {
+    display: inline-block;
+    transform-origin: 50% 50%;
+}
+
+/* a ::before marker cannot fall with its words */
+.page-sucked .skills-list li::before {
+    opacity: 0;
+}
+
+/* a card background cut into bands so it shreds */
+.bh-ribbon {
+    position: fixed;
+    pointer-events: none;
+}
+
+.bh-ribbon-face {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+/* nothing left to protect, would sit still over a turning sky */
 .page-sucked .sky-veil {
     opacity: 0;
     transition: opacity 0.45s linear;
 }
 
-/* The rule and the wash over the footer belong to a box that is not falling. */
+/* the rule and wash belong to a box that is not falling */
 .page-sucked .footer {
     border-top-color: transparent;
     background-image: none;
@@ -314,10 +341,10 @@ h4 {
 
 .page-sucked .black-hole-home {
     z-index: 85;
-    animation: blackHoleFeeds 1.45s cubic-bezier(0.45, 0, 0.72, 0.45) forwards;
+    animation: blackHoleFeeds 1.62s cubic-bezier(0.45, 0, 0.72, 0.45) forwards;
 }
 
-/* The disc spins up as it swallows the page. */
+/* the disc spins up as it swallows the page */
 .page-sucked .black-hole-home::before {
     animation-duration: 0.9s;
 }
@@ -345,17 +372,16 @@ h4 {
     }
 }
 
-/* One wedge of light per stream, hinged on the --bh-axis that js/blackhole.js sets. */
+/* one wedge per stream, hinged on the --bh-axis js/blackhole.js sets */
 .bh-vortex {
     position: fixed;
     inset: 0;
     z-index: 70;
     pointer-events: none;
     opacity: 0;
-    mix-blend-mode: screen;
-    /* Blurred hard, so the conic gradient's radial edges read as haze, not searchlights. */
+    /* blurred hard so the conic edges read as haze not searchlights */
     filter: blur(30px);
-    /* The arm that falls under the hole: the half turning away from the plane. */
+    /* the arm that falls under the hole */
     background: conic-gradient(from var(--bh-axis, 0deg) at var(--bh-x) var(--bh-y),
         rgba(206, 182, 236, 0) 0deg,
         rgba(214, 194, 248, 0.26) 46deg,
@@ -368,7 +394,7 @@ h4 {
         rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 0) 78%);
 }
 
-/* The arm that rides up over it. Dimmer, so the two never read as symmetry. */
+/* the arm riding over it, dimmer so the two are not symmetric */
 .bh-vortex--over {
     background: conic-gradient(from var(--bh-axis, 0deg) at var(--bh-x) var(--bh-y),
         rgba(206, 182, 236, 0) 0deg,
@@ -378,7 +404,7 @@ h4 {
         rgba(206, 182, 236, 0) 360deg);
 }
 
-/* Light stops escaping anywhere but the core. */
+/* light stops escaping anywhere but the core */
 .bh-collapse {
     position: fixed;
     inset: 0;
@@ -398,18 +424,18 @@ h4 {
             rgba(3, 2, 9, 1) 88%);
 }
 
-/* Navigation is hidden by design; the constellation is the navigation. */
+/* hidden on purpose, the constellation is the nav */
 
 .navbar {
     display: none;
 }
 
-/* Home: hero and constellation */
+/* home, hero and constellation */
 
 .constellation-container {
     position: relative;
     z-index: 50;
-    /* Fills what the footer leaves, keeping the home page to one uncropped screen. */
+    /* fills what the footer leaves, keeps home to one screen */
     flex: 1;
     min-height: 26rem;
     display: flex;
@@ -417,7 +443,7 @@ h4 {
     justify-content: center;
     align-items: center;
     gap: clamp(1rem, 2.5vh, 2rem);
-    /* Tighter than --block: every pixel not spent on padding goes to the constellation. */
+    /* tighter than --block, spare pixels go to the constellation */
     padding: clamp(2.25rem, 5vh, 3.25rem) var(--gutter) clamp(1.25rem, 3vh, 2rem);
     text-align: center;
     overflow: hidden;
@@ -438,7 +464,7 @@ h4 {
     color: var(--ink-2);
 }
 
-/* Caption naming the real constellation currently on screen */
+/* caption naming the real constellation on screen */
 .sky-label {
     margin-top: 1.4rem;
     font-family: var(--font-mono);
@@ -452,23 +478,23 @@ h4 {
 }
 
 .sky-label.visible {
-    /* Brighter than the violet it replaced, so the caption keeps the same read weight. */
+    /* brighter than the violet it replaced, same read weight */
     opacity: 0.72;
 }
 
-/* preserveAspectRatio="xMidYMid meet" means a definite height is what sizes the constellation. */
+/* xMidYMid meet means a definite height sizes the constellation */
 #constellationCanvas,
 #projectsConstellation {
     width: 100%;
-    /* flex-basis 0 rather than the SVG's aspect ratio, so space decides the height, not the viewBox. */
+    /* flex-basis 0 so space decides the height not the viewBox */
     flex: 1 1 0;
     min-height: 13rem;
-    /* Static glow: animating a drop-shadow here re-rasterises the whole subtree every frame. */
+    /* static glow, animating drop-shadow re-rasters the subtree every frame */
     filter: drop-shadow(0 0 40px rgba(206, 182, 236, 0.42)) drop-shadow(0 0 90px rgba(168, 96, 190, 0.28));
     animation: riseIn 1.1s var(--ease) 0.15s both;
 }
 
-/* --- Constellation SVG ------------------------------------------------- */
+/* constellation svg */
 
 #constellationCanvas line,
 #projectsConstellation line {
@@ -483,13 +509,13 @@ h4 {
     50%      { opacity: 0.46; }
 }
 
-/* The visible star. The pointer target is a separate, larger, invisible circle on top. */
+/* the visible star, the hit target is a bigger invisible circle on top */
 .constellation-star {
     fill: #F4F0FF;
     pointer-events: none;
     transition: fill 0.35s var(--ease), filter 0.35s var(--ease);
     animation: twinkleStar 4.5s ease-in-out infinite;
-    /* White core, lavender close in, mauve furthest out, as the meteor tails run. */
+    /* white core, lavender in, mauve out, same as the meteor tails */
     filter: drop-shadow(0 0 5px rgba(230, 226, 255, 0.95))
             drop-shadow(0 0 14px rgba(203, 182, 242, 0.6))
             drop-shadow(0 0 26px rgba(160, 96, 168, 0.5));
@@ -509,17 +535,17 @@ h4 {
             drop-shadow(0 0 48px rgba(157, 78, 221, 0.7));
 }
 
-/* Real stars that complete the shape but carry no link - dim, non-interactive. */
+/* real stars that finish the shape, no link, dim */
 .constellation-star-decorative {
     fill: rgba(216, 202, 246, 0.5);
     animation: none;
     filter: drop-shadow(0 0 4px rgba(203, 182, 242, 0.45));
-    /* No hit target of their own, so they take pointer events directly for the hover name. */
+    /* no hit target of their own, they take the hover name directly */
     pointer-events: auto;
     cursor: default;
 }
 
-/* Twinkle via transform and opacity; the SVG `r` attribute would force layout every frame. */
+/* twinkle on transform and opacity, animating r would force layout */
 @keyframes twinkleStar {
     0%, 100% { opacity: 0.72; transform: scale(1); }
     50%      { opacity: 1;    transform: scale(1.06); }
@@ -527,7 +553,7 @@ h4 {
 
 .constellation-label {
     font-family: var(--font-sans);
-    /* js/constellations.js sets size and text-anchor; declaring them here would override it. */
+    /* js/constellations.js sets size and text-anchor, do not override */
     font-weight: 500;
     letter-spacing: 0.01em;
     fill: var(--lavender);
@@ -542,7 +568,7 @@ h4 {
     fill: #fff;
 }
 
-/* About */
+/* about */
 
 .about-container {
     max-width: 980px;
@@ -586,7 +612,7 @@ h4 {
     color: var(--ink-2);
     line-height: 1.8;
     margin-bottom: 1.35rem;
-    /* Keeps body copy crisp where a bright patch of Milky Way shows through the veil. */
+    /* keeps copy crisp where the milky way shows through */
     text-shadow: 0 1px 16px rgba(2, 1, 8, 0.95);
 }
 
@@ -599,7 +625,7 @@ h4 {
     padding: clamp(1.5rem, 3vw, 2.1rem);
     border-radius: var(--radius);
     border: 1px solid var(--hairline-2);
-    /* Near-opaque on purpose: this box sits over the densest part of the sky. */
+    /* near opaque on purpose, sits over the densest sky */
     background: var(--surface-solid);
     backdrop-filter: blur(14px) saturate(125%);
     -webkit-backdrop-filter: blur(14px) saturate(125%);
@@ -659,7 +685,7 @@ h4 {
     box-shadow: 0 0 8px rgba(211, 169, 214, 0.7);
 }
 
-/* Footer */
+/* footer */
 
 .footer {
     position: relative;
@@ -701,7 +727,7 @@ h4 {
     font-size: 1rem;
 }
 
-/* Simplified view */
+/* simplified view */
 
 #simplifiedHomeContainer {
     position: relative;
@@ -823,14 +849,14 @@ h4 {
     font-size: 0.95rem;
 }
 
-/* Shared animations */
+/* shared animations */
 
 @keyframes riseIn {
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: none; }
 }
 
-/* Legacy names still referenced by the projects stylesheet. */
+/* legacy names still used by projects.css */
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: none; }
@@ -841,7 +867,7 @@ h4 {
     to   { opacity: 1; transform: none; }
 }
 
-/* Responsive */
+/* responsive */
 
 @media (max-width: 900px) {
     .about-content {
@@ -886,7 +912,7 @@ h4 {
     }
 }
 
-/* Motion preferences */
+/* motion preferences */
 
 @media (prefers-reduced-motion: reduce) {
     html {

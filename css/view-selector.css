@@ -1,4 +1,4 @@
-/* View selector: first-visit dialog and persistent toggle. Icons are inline SVG from js/view-selector.js. */
+/* view selector, first visit dialog and toggle, icons are inline svg from the js */
 
 .view-selector-modal {
     position: fixed;
@@ -145,7 +145,7 @@ body.modal-open {
     overflow: hidden;
 }
 
-/* Persistent toggle */
+/* persistent toggle */
 
 .view-toggle-btn {
     position: fixed;
