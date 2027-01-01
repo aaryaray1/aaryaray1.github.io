@@ -560,7 +560,10 @@ function renderConstellation(figure, svg, options = {}, mountedAt = performance.
 
     const carriers = stars.filter((star) => !star.decorative);
     const group = svgNode('g', { class: 'stars-group' }, svg);
-    stars.forEach((star, index) => {
+    // plain stars go underneath so they never take a tap
+    const order = [...stars.keys()].sort((a, b) => stars[b].decorative - stars[a].decorative);
+    order.forEach((index) => {
+        const star = stars[index];
         const place = layout.placements[index];
         // never past halfway to the next one, so a tap lands on the star under it
         const hitRadius = star.decorative ? 0 : Math.min(m.hitRadius, nearestGap(star, carriers) / 2);

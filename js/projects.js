@@ -101,6 +101,8 @@
             link.removeAttribute('href');
         }
         dialog.scrollTop = 0;
+        // keeps a shared link on the project being shown
+        if (window.location.hash) history.replaceState(history.state, '', '#' + project.id);
     }
 
     function openProject(project) {
