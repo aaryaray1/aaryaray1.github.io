@@ -23,6 +23,8 @@
     const DIM_STAR = 2;
     const STAR = 3;
     const TEXT = 4;
+    // added to all of a control that floats over the page
+    const FLOATING = 5;
 
     const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
     const COLOURS = /rgba?\([^)]+\)/g;
@@ -183,16 +185,22 @@
         const lines = [];
         const range = document.createRange();
         let budget = BUDGET;
+        let lift = 0;
 
         // sx and sy say where on the sheet the piece was painted
         const cut = (layer, sheet, left, top, width, height, sx = left, sy = top) => {
             if (!onScreen(new DOMRect(left, top, width, height))) return;
-            pieces.push({ layer, canvas: sheet.canvas, sx, sy, width, height, x: left + width / 2, y: top + height / 2 });
+            pieces.push({ layer: layer + lift, canvas: sheet.canvas, sx, sy, width, height, x: left + width / 2, y: top + height / 2 });
         };
 
         // painted alone, so a neighbour never comes along in its crop
-        function cutAlone(layer, alpha, left, top, width, height, paint) {
-            if (!onScreen(new DOMRect(left, top, width, height))) return;
+        function cutAlone(layer, alpha, boxLeft, boxTop, boxWidth, boxHeight, paint) {
+            if (!onScreen(new DOMRect(boxLeft, boxTop, boxWidth, boxHeight))) return;
+            // only the part that shows, the rest would slide in from the edge
+            const left = Math.max(boxLeft, 0);
+            const top = Math.max(boxTop, 0);
+            const width = Math.min(boxLeft + boxWidth, window.innerWidth) - left;
+            const height = Math.min(boxTop + boxHeight, window.innerHeight) - top;
             const spot = sheets.spot(width, height);
             if (!spot) return;
             const sheet = spot.sheet;
@@ -276,6 +284,22 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(glyph, box.left + box.width / 2, box.top + box.height / 2);
+            });
+        }
+
+        // the diamond before a skill is a turned ::before box
+        function copyMarker(el, box, alpha) {
+            const cs = getComputedStyle(el, '::before');
+            const size = parseFloat(cs.width);
+            if (cs.content === 'none' || !size || !isFilled(cs)) return;
+            const x = box.left + parseFloat(cs.left) + size / 2;
+            const y = box.top + parseFloat(cs.top) + size / 2;
+            const turn = new DOMMatrix(cs.transform);
+            cutAlone(CHIP, alpha * parseFloat(cs.opacity), x - size, y - size, size * 2, size * 2, (ctx) => {
+                ctx.translate(x, y);
+                ctx.transform(turn.a, turn.b, turn.c, turn.d, 0, 0);
+                ctx.fillStyle = cs.backgroundColor;
+                ctx.fillRect(-size / 2, -size / 2, size, size);
             });
         }
 
@@ -365,6 +389,7 @@
 
             // the footer is as wide as the page, its wash would read as a slab
             if (hasBox(cs) && !el.classList.contains('footer')) copyBox(box, cs, own);
+            if (el.tagName === 'LI') copyMarker(el, box, own);
             if (el.tagName === 'I') {
                 copyIcon(el, box, own);
                 return;
@@ -375,7 +400,10 @@
             });
         }
 
-        document.querySelectorAll(ROOTS).forEach((root) => walk(root, 1));
+        document.querySelectorAll(ROOTS).forEach((root) => {
+            lift = root.matches('.view-toggle-btn') ? FLOATING : 0;
+            walk(root, 1);
+        });
         pieces.sort((a, b) => a.layer - b.layer);
         return { pieces, lines, sheets };
     }
@@ -558,6 +586,8 @@
 
             // reduced motion just gets the link
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            // zoomed in on a phone, most of the page is out of sight
+            if (window.visualViewport && window.visualViewport.scale > 1.01) return;
             // older browsers too
             if (typeof Element.prototype.animate !== 'function' || !CanvasRenderingContext2D.prototype.roundRect) return;
 
