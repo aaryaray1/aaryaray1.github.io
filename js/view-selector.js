@@ -1,4 +1,4 @@
-// switches between constellation and simplified view
+// switches between constellation and simplified view, css does the hiding off html[data-view]
 
 const VIEW_STORAGE_KEY = 'portfolioViewMode';
 const VIEW_MODES = {
@@ -28,224 +28,133 @@ const VIEW_ICONS = {
         </svg>`
 };
 
-function initViewSelector() {
-    const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
+const otherMode = (mode) => mode === VIEW_MODES.SIMPLIFIED
+    ? VIEW_MODES.CONSTELLATION
+    : VIEW_MODES.SIMPLIFIED;
 
-    if (!savedView) {
-        showViewSelectorModal();
-    } else {
-        applyViewMode(savedView);
+// storage throws when cookies are blocked, the view still has to work
+function readViewMode() {
+    try {
+        const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+        return Object.values(VIEW_MODES).includes(saved) ? saved : null;
+    } catch (e) {
+        return null;
     }
 }
 
-function showViewSelectorModal() {
-    const modal = document.createElement('div');
-    modal.id = 'viewSelectorModal';
-    modal.className = 'view-selector-modal';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'viewSelectorTitle');
-    modal.innerHTML = `
-        <div class="view-selector-content">
-            <h1 id="viewSelectorTitle">Welcome</h1>
-            <p>Choose how you would like to explore the portfolio. You can switch at any time.</p>
-
-            <div class="view-options">
-                <label class="view-option selected" id="constellationOption">
-                    <input type="radio" name="viewMode" value="${VIEW_MODES.CONSTELLATION}" checked>
-                    <span class="view-option-icon">${VIEW_ICONS[VIEW_MODES.CONSTELLATION]}</span>
-                    <span class="view-option-title">Constellation</span>
-                    <span class="view-option-desc">Navigate by the stars of a real night-sky constellation.</span>
-                </label>
-
-                <label class="view-option" id="simplifiedOption">
-                    <input type="radio" name="viewMode" value="${VIEW_MODES.SIMPLIFIED}">
-                    <span class="view-option-icon">${VIEW_ICONS[VIEW_MODES.SIMPLIFIED]}</span>
-                    <span class="view-option-title">Simplified</span>
-                    <span class="view-option-desc">A plain card layout, best on phones and small screens.</span>
-                </label>
-            </div>
-
-            <div class="view-selector-buttons">
-                <button id="continueBtn" type="button">Continue</button>
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-    document.body.classList.add('modal-open');
-
-    const options = modal.querySelectorAll('.view-option');
-    const continueBtn = modal.querySelector('#continueBtn');
-
-    options.forEach(option => {
-        option.addEventListener('click', () => {
-            options.forEach(o => o.classList.remove('selected'));
-            option.classList.add('selected');
-            option.querySelector('input').checked = true;
-        });
-    });
-
-    function commit() {
-        const selectedMode = modal.querySelector('input[name="viewMode"]:checked').value;
-        localStorage.setItem(VIEW_STORAGE_KEY, selectedMode);
-
-        modal.classList.add('hidden');
-        document.body.classList.remove('modal-open');
-        document.removeEventListener('keydown', onKeydown);
-
-        setTimeout(() => {
-            modal.remove();
-            applyViewMode(selectedMode);
-        }, 300);
-    }
-
-    function onKeydown(e) {
-        if (e.key === 'Enter' || e.key === 'Escape') commit();
-    }
-
-    continueBtn.addEventListener('click', commit);
-    document.addEventListener('keydown', onKeydown);
-    continueBtn.focus();
-}
-
-function applyViewMode(viewMode) {
-    if (viewMode === VIEW_MODES.SIMPLIFIED) {
-        loadSimplifiedView();
-    } else {
-        loadConstellationView();
-    }
-
-    addViewToggleButton();
-}
-
-function loadConstellationView() {
-    const currentPage = getCurrentPage();
-
-    if (currentPage === 'home') {
-        const constellationContainer = document.querySelector('.constellation-container');
-        if (constellationContainer) {
-            constellationContainer.style.display = 'flex';
-        }
-
-        const simplifiedContainer = document.getElementById('simplifiedHomeContainer');
-        if (simplifiedContainer) {
-            simplifiedContainer.style.display = 'none';
-        }
-    } else if (currentPage === 'projects') {
-        const constellationView = document.querySelector('.constellation-view');
-        if (constellationView) {
-            constellationView.style.display = 'flex';
-            const svg = document.getElementById('projectsConstellation');
-            if (svg && svg.children.length === 0) {
-                window.initProjectConstellation?.();
-            }
-        }
-        const gridView = document.querySelector('.projects-grid');
-        if (gridView) {
-            gridView.style.display = 'none';
-        }
-        setProjectsSubtitle(VIEW_MODES.CONSTELLATION);
+function writeViewMode(mode) {
+    try {
+        localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    } catch (e) {
+        // lasts for this page only
     }
 }
 
-function loadSimplifiedView() {
-    const currentPage = getCurrentPage();
+// the inline script in the head has already set one
+const shownMode = () => document.documentElement.dataset.view;
 
-    if (currentPage === 'home') {
-        const constellationContainer = document.querySelector('.constellation-container');
-        if (constellationContainer) {
-            constellationContainer.style.display = 'none';
+function applyViewMode(mode) {
+    document.documentElement.dataset.view = mode;
+    if (mode === VIEW_MODES.CONSTELLATION) {
+        try {
+            window.renderSky();
+        } catch (e) {
+            // no sky, the cards still have everything
+            console.error(e);
+            mode = VIEW_MODES.SIMPLIFIED;
+            document.documentElement.dataset.view = mode;
         }
-
-        const simplifiedContainer = document.getElementById('simplifiedHomeContainer');
-        if (simplifiedContainer) {
-            simplifiedContainer.style.display = 'block';
-        }
-    } else if (currentPage === 'projects') {
-        const constellationView = document.querySelector('.constellation-view');
-        if (constellationView) {
-            constellationView.style.display = 'none';
-        }
-        const gridView = document.querySelector('.projects-grid');
-        if (gridView) {
-            gridView.style.display = 'grid';
-        }
-        setProjectsSubtitle(VIEW_MODES.SIMPLIFIED);
-    } else if (currentPage === 'about') {
-        // the about page has no selector but still reports simplified
-        document.body.classList.add('simplified-view-active');
     }
-}
 
-// keeps the projects subheading matched to the view on screen
-function setProjectsSubtitle(viewMode) {
     const subtitle = document.getElementById('projectsSubtitle');
-    if (!subtitle) return;
-
-    subtitle.textContent = viewMode === VIEW_MODES.SIMPLIFIED
-        ? 'Click on a tile to explore each project'
-        : 'Click on a star to explore each project';
-}
-
-function getCurrentPage() {
-    const pathname = window.location.pathname.toLowerCase();
-    if (pathname.includes('projects')) {
-        return 'projects';
-    } else if (pathname.includes('about')) {
-        return 'about';
-    } else if (pathname.includes('index') || pathname.endsWith('/')) {
-        return 'home';
+    if (subtitle) {
+        subtitle.textContent = mode === VIEW_MODES.SIMPLIFIED
+            ? 'Everything I have been building'
+            : 'Pick a star to explore each project';
     }
-    return 'unknown';
-}
 
-function getCurrentViewMode() {
-    return localStorage.getItem(VIEW_STORAGE_KEY) || VIEW_MODES.CONSTELLATION;
-}
-
-function toggleViewMode() {
-    const current = getCurrentViewMode();
-    const newMode = current === VIEW_MODES.CONSTELLATION ? VIEW_MODES.SIMPLIFIED : VIEW_MODES.CONSTELLATION;
-    localStorage.setItem(VIEW_STORAGE_KEY, newMode);
-    location.reload();
+    syncToggle();
 }
 
 // the icon shows the view you would switch to, not the one you are in
-function addViewToggleButton() {
-    if (document.getElementById('viewToggleBtn')) {
-        return;
+function syncToggle() {
+    let button = document.getElementById('viewToggleBtn');
+    if (!button) {
+        button = document.createElement('button');
+        button.id = 'viewToggleBtn';
+        button.className = 'view-toggle-btn';
+        button.type = 'button';
+        button.addEventListener('click', toggleViewMode);
+        document.body.appendChild(button);
     }
 
-    const target = getCurrentViewMode() === VIEW_MODES.CONSTELLATION
-        ? VIEW_MODES.SIMPLIFIED
-        : VIEW_MODES.CONSTELLATION;
-    const targetName = target === VIEW_MODES.SIMPLIFIED ? 'simplified' : 'constellation';
+    const target = otherMode(shownMode());
+    button.title = `Switch to ${target} view`;
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = VIEW_ICONS[target];
+}
 
-    const toggleBtn = document.createElement('button');
-    toggleBtn.id = 'viewToggleBtn';
-    toggleBtn.className = 'view-toggle-btn';
-    toggleBtn.type = 'button';
-    toggleBtn.title = `Switch to ${targetName} view`;
-    toggleBtn.setAttribute('aria-label', `Switch to ${targetName} view`);
-    toggleBtn.innerHTML = VIEW_ICONS[target];
-    toggleBtn.addEventListener('click', toggleViewMode);
+function toggleViewMode() {
+    const next = otherMode(shownMode());
+    writeViewMode(next);
 
-    document.body.appendChild(toggleBtn);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !still) {
+        document.startViewTransition(() => applyViewMode(next));
+    } else {
+        applyViewMode(next);
+    }
+}
+
+function showViewChooser() {
+    const option = (mode, title, text) => `
+        <label class="view-option">
+            <input type="radio" name="viewMode" value="${mode}" ${mode === shownMode() ? 'checked' : ''}>
+            <span class="view-option-icon">${VIEW_ICONS[mode]}</span>
+            <span class="view-option-title">${title}</span>
+            <span class="view-option-desc">${text}</span>
+        </label>`;
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'view-selector-modal';
+    dialog.setAttribute('aria-labelledby', 'viewSelectorTitle');
+    dialog.innerHTML = `
+        <form class="view-selector-content" method="dialog">
+            <h2 id="viewSelectorTitle">Welcome</h2>
+            <p>Choose how you would like to explore the portfolio. You can switch at any time.</p>
+            <div class="view-options">
+                ${option(VIEW_MODES.CONSTELLATION, 'Constellation', 'Navigate by the stars of a real night-sky constellation.')}
+                ${option(VIEW_MODES.SIMPLIFIED, 'Simplified', 'A plain card layout, best on phones and small screens.')}
+            </div>
+            <div class="view-selector-buttons">
+                <button type="submit" autofocus>Continue</button>
+            </div>
+        </form>`;
+
+    // escape lands here too, so the choice is kept either way
+    dialog.addEventListener('close', () => {
+        const mode = dialog.querySelector('input:checked').value;
+        writeViewMode(mode);
+        dialog.remove();
+        applyViewMode(mode);
+        document.dispatchEvent(new Event('viewready'));
+    });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // modal only on home and projects
-    const currentPage = getCurrentPage();
-    if (currentPage === 'home' || currentPage === 'projects') {
-        initViewSelector();
+    applyViewMode(shownMode() || readViewMode() || VIEW_MODES.CONSTELLATION);
+    if (readViewMode()) {
+        document.dispatchEvent(new Event('viewready'));
+    } else {
+        showViewChooser();
     }
 });
 
-window.portfolioViewSelector = {
-    initViewSelector,
-    getCurrentViewMode,
-    toggleViewMode,
-    applyViewMode,
-    VIEW_MODES
-};
+// back can restore a page from before the view was switched elsewhere
+window.addEventListener('pageshow', (e) => {
+    const saved = readViewMode();
+    if (e.persisted && saved && saved !== shownMode()) applyViewMode(saved);
+});

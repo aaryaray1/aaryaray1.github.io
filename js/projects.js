@@ -1,134 +1,152 @@
-// project data for the constellation and the tiles
-const projects = [
-    {
-        id: 'captain-alex',
-        name: 'Captain Alex',
-        year: '2026'
-    },
-    {
-        id: 'portfolio-website',
-        name: 'Portfolio Website',
-        year: '2026'
-    },
-    {
-        id: 'homelab',
-        name: 'Homelab',
-        year: 'Ongoing'
-    },
-    {
-        id: 'machine-learning',
-        name: 'Machine Learning',
-        year: 'Ongoing'
-    },
-    {
-        id: 'good-times',
-        name: 'Good Times Music Blog',
-        year: '2025'
-    },
-    {
-        id: 'speeds7ers',
-        name: 'Speeds7ers',
-        year: '2024'
-    },
-    {
-        id: 'scout-agent-search',
-        name: 'Scout Agent Search',
-        year: 'Ongoing'
-    },
-    {
-        id: 'grow-kasterlee',
-        name: 'Grow Kasterlee',
-        year: ''
-    },
-    {
-        id: 'the-andersons',
-        name: 'The Andersons',
-        year: ''
-    }
-];
+// the cards in projects.html are the only copy of the project data
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const viewMode = localStorage.getItem('portfolioViewMode');
-
-    // constellation view only, or nothing picked yet
-    if (!viewMode || viewMode === 'constellation') {
-        initProjectConstellation();
-    }
-});
-
-// real star geometry from the home engine, one project per star
-function initProjectConstellation() {
     const svg = document.getElementById('projectsConstellation');
-    if (!svg) return;
+    const index = document.getElementById('projectIndex');
+    const filters = document.getElementById('projectFilters');
+    const dialog = document.getElementById('projectModal');
+    if (!svg || !index || !filters || !dialog) return;
 
-    const items = projects.map((project) => ({
-        label: project.name,
-        project
+    const projects = Array.from(document.querySelectorAll('.project-card')).map((card) => ({
+        id: card.id,
+        name: card.querySelector('h2').textContent,
+        year: card.querySelector('.project-year').textContent,
+        kinds: (card.dataset.kind || '').split(' '),
+        card
     }));
 
-    const constellation = pickConstellationForItems(items);
+    let activeKind = 'all';
+    let openId = '';
 
-    renderConstellation(constellation, svg, {
-        onStarClick: (star) => showProjectCard(star.project)
-    });
+    // more stars than this and the captions stop fitting
+    const skyRoom = () => (window.innerWidth < 600 ? 7 : 12);
 
-    const skyLabel = document.getElementById('skyLabel');
-    if (skyLabel) {
-        skyLabel.textContent = describeConstellation(constellation);
-        // fade in on the next frame
-        requestAnimationFrame(() => skyLabel.classList.add('visible'));
-    }
-}
+    const matches = (project) => activeKind === 'all' || project.kinds.includes(activeKind);
 
-function showProjectCard(project) {
-    const projectCard = document.getElementById(project.id);
-    if (!projectCard) return;
-
-    const existing = document.getElementById('projectModal');
-    if (existing) existing.remove();
-
-    // pull the copy back out of the card markup
-    const header = projectCard.querySelector('.project-header h3');
-    const year = projectCard.querySelector('.project-year');
-    const description = projectCard.querySelector('.project-description');
-    const techTags = projectCard.querySelectorAll('.tech-tag');
-    const githubLink = projectCard.querySelector('.project-github');
-
-    const modal = document.createElement('div');
-    modal.id = 'projectModal';
-    modal.className = 'project-modal';
-
-    let ghButton = '';
-    if (githubLink && githubLink.href !== '#') {
-        ghButton = `<a href="${githubLink.href}" class="project-modal-github" target="_blank"><i class="fab fa-github"></i></a>`;
+    function starFor(id) {
+        return Array.from(svg.querySelectorAll('.star-group')).find((group) => group.dataset.id === id);
     }
 
-    let techHTML = '';
-    if (techTags.length > 0) {
-        techHTML = '<div class="modal-tech">';
-        techTags.forEach(tag => {
-            techHTML += `<span class="tech-tag">${tag.textContent}</span>`;
+    function buildIndex() {
+        projects.forEach((project) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'index-item';
+            button.dataset.id = project.id;
+
+            const name = document.createElement('span');
+            name.textContent = project.name;
+            const year = document.createElement('span');
+            year.className = 'index-year';
+            year.textContent = project.year;
+            button.append(name, year);
+
+            button.addEventListener('click', () => openProject(project));
+            const light = (on) => () => {
+                const star = starFor(project.id);
+                if (star) lightStar(svg, star, on);
+            };
+            button.addEventListener('pointerenter', light(true));
+            button.addEventListener('pointerleave', light(false));
+            button.addEventListener('focus', light(true));
+            button.addEventListener('blur', light(false));
+
+            index.appendChild(button);
         });
-        techHTML += '</div>';
     }
 
-    modal.innerHTML = `
-        <div class="project-modal-content">
-            <button class="modal-close">&times;</button>
-            <h3>${header.textContent}</h3>
-            <span class="modal-year">${year.textContent}</span>
-            <p class="modal-description">${description.textContent}</p>
-            ${techHTML}
-            ${ghButton}
-        </div>
-    `;
+    const skyItems = () => projects.filter(matches).slice(0, skyRoom())
+        .map((project) => ({ label: project.name, id: project.id, project }));
 
-    document.body.appendChild(modal);
+    // same constellation, hung with whatever matches
+    function setFilter(kind) {
+        activeKind = kind;
+        filters.querySelectorAll('[data-filter]').forEach((chip) => {
+            chip.setAttribute('aria-pressed', String(chip.dataset.filter === kind));
+        });
+        projects.forEach((project) => {
+            project.card.hidden = !matches(project);
+            index.querySelector(`[data-id="${project.id}"]`).hidden = !matches(project);
+        });
+        rehangSky(svg);
+    }
 
-    modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.remove();
+    function buildFilters() {
+        filters.addEventListener('click', (e) => {
+            const chip = e.target.closest('[data-filter]');
+            if (chip) setFilter(chip.dataset.filter);
+        });
+        filters.hidden = false;
+    }
+
+    function fillDialog(project) {
+        openId = project.id;
+        dialog.querySelector('#projectModalTitle').textContent = project.name;
+        dialog.querySelector('.modal-year').textContent = project.year;
+        dialog.querySelector('.modal-description').textContent =
+            project.card.querySelector('.project-description').textContent.trim();
+
+        const tech = project.card.querySelector('.project-tech').cloneNode(true);
+        tech.className = 'modal-tech';
+        dialog.querySelector('.modal-tech').replaceWith(tech);
+
+        const source = project.card.querySelector('.project-github');
+        const link = dialog.querySelector('.project-modal-github');
+        link.hidden = !source;
+        if (source) {
+            link.href = source.href;
+            link.setAttribute('aria-label', source.getAttribute('aria-label'));
+        } else {
+            link.removeAttribute('href');
+        }
+        dialog.scrollTop = 0;
+    }
+
+    function openProject(project) {
+        fillDialog(project);
+        if (!dialog.open) dialog.showModal();
+    }
+
+    function step(by) {
+        const shown = projects.filter(matches);
+        const at = shown.findIndex((project) => project.id === openId);
+        fillDialog(shown[(at + by + shown.length) % shown.length]);
+    }
+
+    dialog.querySelector('.modal-close').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-step="-1"]').addEventListener('click', () => step(-1));
+    dialog.querySelector('[data-step="1"]').addEventListener('click', () => step(1));
+    dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+    });
+    dialog.addEventListener('close', () => {
+        const item = index.querySelector(`[data-id="${openId}"]`);
+        if (item && !item.hidden) item.focus({ preventScroll: true });
     });
 
-    setTimeout(() => modal.classList.add('active'), 10);
-}
+    function openFromHash() {
+        const project = projects.find((p) => '#' + p.id === window.location.hash);
+        if (!project) return;
+        if (!matches(project)) setFilter('all');
+        if (document.documentElement.dataset.view === 'constellation') openProject(project);
+        else project.card.scrollIntoView();
+    }
+
+    buildIndex();
+    buildFilters();
+
+    window.renderSky = () => {
+        mountSky(svg, skyItems, {
+            onStarClick: (star) => openProject(star.project),
+            dropCrowded: true
+        });
+    };
+
+    window.addEventListener('hashchange', openFromHash);
+    document.addEventListener('viewready', openFromHash, { once: true });
+}());

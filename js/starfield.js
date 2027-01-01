@@ -678,19 +678,35 @@
     let resizeTimer = 0;
     let lastW = window.innerWidth;
     let lastH = window.innerHeight;
+    let lastDpr = window.devicePixelRatio;
 
-    window.addEventListener('resize', () => {
-        // mobile url bars fire resize, ignore small height only changes
-        if (window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < 120) return;
+    function onResize() {
+        // phone url bars fire resize, ignore small height only changes there
+        const slack = finePointer.matches ? 1 : 120;
+        if (window.innerWidth === lastW && window.devicePixelRatio === lastDpr
+            && Math.abs(window.innerHeight - lastH) < slack) return;
         lastW = window.innerWidth;
         lastH = window.innerHeight;
+        lastDpr = window.devicePixelRatio;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
             size();
             paintBackdrop();
             paintStatic();
         }, 150);
-    });
+    }
+
+    window.addEventListener('resize', onResize);
+
+    // dragging to another monitor can change the dpr without a resize
+    (function watchDpr() {
+        const query = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)');
+        if (!query.addEventListener) return;
+        query.addEventListener('change', () => {
+            onResize();
+            watchDpr();
+        }, { once: true });
+    }());
 
     // do not animate a sky nobody is looking at
     document.addEventListener('visibilitychange', () => {

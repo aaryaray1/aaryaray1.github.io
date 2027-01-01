@@ -3,25 +3,26 @@
 .view-selector-modal {
     position: fixed;
     inset: 0;
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    color: inherit;
+    overflow-y: auto;
     padding: var(--gutter);
     background: rgba(2, 1, 8, 0.82);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    opacity: 1;
-    transition: opacity 0.3s var(--ease);
 }
 
-.view-selector-modal.hidden {
-    opacity: 0;
-    pointer-events: none;
+.view-selector-modal[open] {
+    display: flex;
 }
 
 .view-selector-content {
     width: min(680px, 100%);
+    margin: auto;
     padding: clamp(2rem, 5vw, 3rem);
     border: 1px solid var(--hairline-2);
     border-radius: var(--radius);
@@ -31,7 +32,7 @@
     animation: riseIn 0.5s var(--ease) both;
 }
 
-.view-selector-content h1 {
+.view-selector-content h2 {
     font-size: var(--t-h3);
     margin-bottom: 0.7rem;
 }
@@ -52,6 +53,7 @@
 }
 
 .view-option {
+    position: relative;
     display: block;
     padding: 1.5rem;
     border: 1px solid var(--hairline);
@@ -67,7 +69,12 @@
     transform: translateY(-2px);
 }
 
-.view-option.selected {
+.view-option:has(:focus-visible) {
+    outline: 2px solid var(--lavender);
+    outline-offset: 3px;
+}
+
+.view-option:has(:checked) {
     border-color: var(--mauve);
     background: rgba(142, 91, 146, 0.22);
 }
@@ -88,7 +95,7 @@
     transition: opacity 0.3s var(--ease);
 }
 
-.view-option.selected .view-option-icon {
+.view-option:has(:checked) .view-option-icon {
     opacity: 1;
 }
 
@@ -119,6 +126,7 @@
 }
 
 .view-selector-buttons button {
+    min-height: 44px;
     padding: 0.7rem 2rem;
     border: 1px solid var(--mauve-deep);
     border-radius: var(--radius-pill);
@@ -139,10 +147,6 @@
 
 .view-selector-buttons button:active {
     transform: none;
-}
-
-body.modal-open {
-    overflow: hidden;
 }
 
 /* persistent toggle */
@@ -189,13 +193,11 @@ body.modal-open {
         grid-template-columns: 1fr;
     }
 
-    .view-toggle-btn {
-        width: 38px;
-        height: 38px;
+    .view-option {
+        padding: 1.1rem 1.25rem;
     }
 
-    .view-toggle-btn svg {
-        width: 17px;
-        height: 17px;
+    .view-option-icon {
+        margin-bottom: 0.6rem;
     }
 }

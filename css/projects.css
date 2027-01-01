@@ -16,13 +16,88 @@
     animation: riseIn 0.8s var(--ease) both;
 }
 
-.projects-header h2 {
+.projects-header h1 {
     font-size: var(--t-h2);
     margin-bottom: 0.9rem;
 }
 
 .projects-header .lede {
     margin: 0 auto;
+}
+
+/* filters, they dim stars and hide tiles */
+
+.project-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: calc(var(--block) * -0.5) 0 calc(var(--block) * 0.5);
+}
+
+.filter-chip,
+.modal-steps button {
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pill);
+    background: rgba(19, 15, 40, 0.5);
+    color: var(--lavender);
+    font-family: var(--font-mono);
+    font-size: var(--t-micro);
+    cursor: pointer;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.filter-chip:hover,
+.modal-steps button:hover {
+    border-color: var(--hairline-2);
+    color: #fff;
+}
+
+.filter-chip[aria-pressed="true"] {
+    border-color: var(--mauve);
+    background: rgba(142, 91, 146, 0.3);
+    color: #fff;
+}
+
+/* every project by name under the sky, hovering one lights its star */
+.project-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: 0 2rem;
+    width: 100%;
+    margin-top: 1.75rem;
+}
+
+.index-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 46px;
+    padding: 0 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--hairline);
+    background: none;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--t-small);
+    text-align: left;
+    cursor: pointer;
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease), padding-left 0.25s var(--ease);
+}
+
+.index-item:hover {
+    padding-left: 0.6rem;
+    border-color: var(--mauve);
+    color: #fff;
+}
+
+.index-year {
+    color: var(--mauve);
+    font-family: var(--font-mono);
+    font-size: var(--t-micro);
 }
 
 /* constellation view */
@@ -37,16 +112,15 @@
 
 /* not a one screen flex column like home, so height is explicit */
 #projectsConstellation {
-    cursor: crosshair;
     flex: none;
-    height: clamp(340px, 52vh, 660px);
+    height: clamp(340px, 56vh, 760px);
 }
 
 /* tile view */
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: clamp(1.25rem, 2.4vw, 1.85rem);
     animation: riseIn 0.9s var(--ease) 0.12s both;
 }
@@ -70,6 +144,12 @@
     box-shadow: var(--shadow);
 }
 
+/* arriving from a link on the home page */
+.project-card:target {
+    border-color: var(--mauve);
+    scroll-margin-top: 5rem;
+}
+
 .project-header {
     display: flex;
     justify-content: space-between;
@@ -78,7 +158,7 @@
     margin-bottom: 1.1rem;
 }
 
-.project-header h3 {
+.project-header h2 {
     font-size: var(--t-h3);
     margin: 0;
 }
@@ -123,8 +203,12 @@
 }
 
 .project-github {
+    display: inline-flex;
+    align-items: center;
     align-self: flex-start;
-    margin-top: 1.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0.75rem 0 -0.75rem;
     color: var(--lavender);
     font-size: 1.15rem;
     text-decoration: none;
@@ -142,27 +226,33 @@
 .project-modal {
     position: fixed;
     inset: 0;
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    color: inherit;
+    overflow-y: auto;
     padding: var(--gutter);
     background: rgba(2, 1, 8, 0.78);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    opacity: 0;
-    transition: opacity 0.28s var(--ease);
 }
 
-.project-modal.active {
-    opacity: 1;
+.project-modal[open] {
+    display: flex;
+    animation: fadeIn 0.28s var(--ease);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
 }
 
 .project-modal-content {
     position: relative;
     width: min(600px, 100%);
-    max-height: 85vh;
-    overflow-y: auto;
+    /* auto margins centre it and still let a tall one scroll */
+    margin: auto;
     padding: clamp(1.75rem, 4vw, 2.5rem);
     border: 1px solid var(--hairline-2);
     border-radius: var(--radius);
@@ -176,7 +266,7 @@
     to   { opacity: 1; transform: none; }
 }
 
-.project-modal-content h3 {
+.project-modal-content h2 {
     font-size: var(--t-h3);
     margin-bottom: 0.5rem;
     padding-right: 2.5rem;
@@ -207,6 +297,18 @@
     margin-bottom: 1.75rem;
 }
 
+.modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.modal-steps {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
 .project-modal-github {
     display: inline-flex;
     align-items: center;
@@ -235,8 +337,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--hairline);
     border-radius: 50%;
     background: transparent;
@@ -255,27 +357,17 @@
     color: #fff;
 }
 
-/* scrollbar inside the dialog */
-.project-modal-content::-webkit-scrollbar {
-    width: 6px;
-}
-
-.project-modal-content::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.project-modal-content::-webkit-scrollbar-thumb {
-    background: rgba(203, 182, 242, 0.24);
-    border-radius: 999px;
-}
-
-.project-modal-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(211, 169, 214, 0.45);
-}
-
 /* responsive */
 
 @media (max-width: 768px) {
+    .project-filters {
+        gap: 0.35rem;
+    }
+
+    .filter-chip {
+        padding: 0 0.75rem;
+    }
+
     .projects-grid {
         grid-template-columns: 1fr;
     }

@@ -3,8 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects</title>
+    <title>Projects | Aarya Ray Chaudhuri</title>
     <meta name="description" content="Projects by Aarya Ray Chaudhuri, machine learning, full-stack web, IoT and homelab work.">
+    <meta name="theme-color" content="#04030A">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Projects | Aarya Ray Chaudhuri">
+    <meta property="og:description" content="Projects by Aarya Ray Chaudhuri, machine learning, full-stack web, IoT and homelab work.">
+    <meta property="og:url" content="https://aaryaray1.github.io/projects.html">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
@@ -12,6 +18,16 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/view-selector.css">
     <link rel="stylesheet" href="css/projects.css">
+    <script>
+        (function () {
+            var view = matchMedia('(max-width: 600px)').matches ? 'simplified' : 'constellation';
+            try {
+                var saved = localStorage.getItem('portfolioViewMode');
+                if (saved === 'simplified' || saved === 'constellation') view = saved;
+            } catch (e) {}
+            document.documentElement.dataset.view = view;
+        }());
+    </script>
 </head>
 <body class="page-with-stars projects-page">
     <div class="stars-background"></div>
@@ -21,7 +37,7 @@
         <div class="nav-content">
             <ul class="nav-links">
                 <li><a href="about.html" class="nav-link">About Me</a></li>
-                <li><a href="#" class="nav-link active">Projects</a></li>
+                <li><a href="projects.html" class="nav-link active" aria-current="page">Projects</a></li>
                 <li><a href="assets/cv.pdf" class="nav-link" target="_blank">CV</a></li>
             </ul>
         </div>
@@ -29,41 +45,266 @@
 
     <main class="projects-container">
         <div class="projects-header">
-            <p class="kicker">2024 to Present</p>
-            <h2>My <em>Projects</em></h2>
-            <p class="lede" id="projectsSubtitle">Click on a star to explore each project</p>
+            <p class="kicker">2023 to Present</p>
+            <h1>My <em>Projects</em></h1>
+            <p class="lede" id="projectsSubtitle">Everything I have been building</p>
+        </div>
+
+        <div class="project-filters" id="projectFilters" role="group" aria-label="Filter projects" hidden>
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-chip" data-filter="ml" aria-pressed="false">AI &amp; ML</button>
+            <button type="button" class="filter-chip" data-filter="web" aria-pressed="false">Web</button>
+            <button type="button" class="filter-chip" data-filter="data" aria-pressed="false">Data</button>
+            <button type="button" class="filter-chip" data-filter="games" aria-pressed="false">Games</button>
+            <button type="button" class="filter-chip" data-filter="iot" aria-pressed="false">IoT</button>
         </div>
 
         <div class="constellation-view">
-            <svg id="projectsConstellation" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
-            <p class="sky-label" id="skyLabel"></p>
+            <svg id="projectsConstellation" viewBox="0 0 800 600" aria-hidden="true"></svg>
+            <div class="sky-caption">
+                <p class="sky-label" id="skyLabel"></p>
+                <button class="sky-shuffle" id="skyShuffle" type="button" hidden>Another constellation</button>
+            </div>
+            <div class="project-index" id="projectIndex" role="group" aria-label="All projects"></div>
         </div>
 
-        <div class="projects-grid" style="display: none;">
-            <div class="project-card" id="captain-alex">
+        <div class="projects-grid">
+            <article class="project-card" id="tells" data-kind="ml web games data">
                 <div class="project-header">
-                    <h3>Captain Alex</h3>
+                    <h2>Tells</h2>
                     <span class="project-year">2026</span>
                 </div>
                 <p class="project-description">
-                    (Skills 2) Built during Thomas More Professional Week, Captain Alex is an IoT powered product meant to help farmers in East Africa against the many issues they face, like pests, unpredictable weather and soil conditions. In our team, I worked on the regression model that factored in soil conditions in East Africa, live weather data from OpenMeteo to give farmers a daily report on their farm via SMS messages, alongside dynamic advice on how to maximize their yield based on the state of the farm and weather.
+                    Built for the Sky's The Limit 2026 hackathon by Cloud9 and JetBrains, Tells finds the habits a VALORANT team keeps repeating and turns them into a short brief a coach can take into the next match. Every forecast gets checked on later matches it never saw, and if it can't beat a simple guess, the brief doesn't use it and says why. It can also turn the same lens on your own team.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">DuckDB</span>
+                    <span class="tech-tag">scikit-learn</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">React</span>
+                    <span class="tech-tag">TypeScript</span>
+                </div>
+                <a href="https://github.com/aaryaray1/tells" class="project-github" target="_blank" aria-label="Tells on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="psy-chef" data-kind="ml">
+                <div class="project-header">
+                    <h2>Psy-Chef</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    A cooking assistant that runs entirely on one PC, with no cloud model, built by a team of four for our NLP &amp; Agentic AI challenge at Thomas More. You type or talk to a lead agent, who routes the question to specialists named after characters from Psych, and they look things up in their own files or call tools over MCP. Your allergy profile is enforced in code instead of trusted to the model, and two guards check every question and every answer.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">LangGraph</span>
+                    <span class="tech-tag">Ollama</span>
+                    <span class="tech-tag">MCP</span>
+                    <span class="tech-tag">Chroma</span>
+                    <span class="tech-tag">Gradio</span>
+                </div>
+                <a href="https://github.com/moudQR/Munchies" class="project-github" target="_blank" aria-label="Psy-Chef on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="late-to-geel" data-kind="web data">
+                <div class="project-header">
+                    <h2>Late to Geel</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    (Data Engineering) Everyone who takes the train to Geel has a story about it being late, so I wanted to know where on the network trains actually lose their time. Infrabel's open data goes into S3, a Lambda running DuckDB cleans it (around 2 million rows for October alone), and it becomes a Neo4j graph of 613 stations and stops. The website shows the delay gained on every stretch of track, and every point on a chart can be traced back to the rows behind it.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">AWS</span>
+                    <span class="tech-tag">DuckDB</span>
+                    <span class="tech-tag">Neo4j</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">ECharts</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="melodle" data-kind="web games">
+                <div class="project-header">
+                    <h2>Melodle</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    Name the song from a tenth of a second. If you can't, you get half a second, then two, then eight, then fifteen, and then it's over. Songs come from the charts, a decade, a genre, or your own listening history on Last.fm, Spotify or YouTube Music, and there's a party mode that mixes everyone's libraries together. I host it myself with Docker, and it also runs as an Android app.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">TypeScript</span>
+                    <span class="tech-tag">React</span>
+                    <span class="tech-tag">Express</span>
+                    <span class="tech-tag">Docker</span>
+                    <span class="tech-tag">Capacitor</span>
+                </div>
+                <a href="https://github.com/aaryaray1/melodle" class="project-github" target="_blank" aria-label="Melodle on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="the-land-bill" data-kind="web data">
+                <div class="project-header">
+                    <h2>The Land Bill</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    (Business Intelligence) The UN expects twice as many people in Tanzania in 2050 as in 2022, so where will the maize grow? I built a Qlik dashboard on FAOSTAT data for the ministries, and a data journalism site that tells the same story to anybody with a phone. If nothing changes on the fields, the country has to harvest 4.46 million more hectares of maize a year by 2050, and the site has a slider that shows how much better harvests and smaller losses would bring that down.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Qlik</span>
+                    <span class="tech-tag">FAOSTAT</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">Data Modelling</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="more-than-a-hack" data-kind="ml data">
+                <div class="project-header">
+                    <h2>More than a Hack 2027</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    A football data challenge by Metrica Sports, FC Barcelona and Mobile World Capital Barcelona. Given one full LaLiga match, our team had to say who has the ball on every single frame, even though the ball is missing from 41% of the graded ones. Our submitted model scored 0.70 on whole possessions (spellF1) across other matches it was tested on, against 0.31 for the nearest-player baseline.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">scikit-learn</span>
+                    <span class="tech-tag">Pandas</span>
+                    <span class="tech-tag">NumPy</span>
+                    <span class="tech-tag">SciPy</span>
+                </div>
+                <a href="https://github.com/aaryaray1/more-than-a-hack-2027" class="project-github" target="_blank" aria-label="More than a Hack 2027 on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="sh-dynasty" data-kind="ml">
+                <div class="project-header">
+                    <h2>Sh'Dynasty</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    (Deep Learning) Takes a video of a cloth dodgeball match, finds the players and the balls, and shows it next to a top-down minimap of the court. A pretrained YOLO almost never sees a ball that someone is holding, so our team labeled 78 hard frames and fine-tuned on those. That took the ball from 0.077 to 0.752 mAP@50 on the test clip. I worked on the training, the error analysis, the court mapping and the tracking.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">PyTorch</span>
+                    <span class="tech-tag">YOLO11</span>
+                    <span class="tech-tag">OpenCV</span>
+                    <span class="tech-tag">ByteTrack</span>
+                    <span class="tech-tag">Streamlit</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="chanda" data-kind="ml">
+                <div class="project-header">
+                    <h2>Chanda</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    A physics agent built on Claude Code. An orchestrator splits each question between 12 field specialists, backed by a knowledge base of 316 topics and around 3,000 papers pulled from arXiv, INSPIRE-HEP and OpenAlex. I didn't want it making up sources, so every curated citation is checked against the original record, title and year included.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Claude Code</span>
+                    <span class="tech-tag">AI Agents</span>
+                    <span class="tech-tag">arXiv</span>
+                    <span class="tech-tag">OpenAlex</span>
+                </div>
+                <a href="https://github.com/aaryaray1/chanda" class="project-github" target="_blank" aria-label="Chanda on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="scout-agent-search" data-kind="ml web">
+                <div class="project-header">
+                    <h2>Scout Agent Search</h2>
+                    <span class="project-year">Ongoing</span>
+                </div>
+                <p class="project-description">
+                    Scout is an open-source project I started after making my first OpenClaw agent. Agents pull raw HTML from the web, which is made for humans to read and not for AI. Scout reads the page once, indexes it, and hands back only the passages that answer the question, as structured JSON. It now has hybrid vector and keyword search, a Python client, and an MCP server so agents can use it as a tool.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">Pydantic</span>
+                    <span class="tech-tag">NumPy</span>
+                    <span class="tech-tag">MCP</span>
+                </div>
+                <a href="https://github.com/aaryaray1/scout-agent-search" class="project-github" target="_blank" aria-label="Scout Agent Search on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="laurie" data-kind="ml data">
+                <div class="project-header">
+                    <h2>Laurie</h2>
+                    <span class="project-year">Ongoing</span>
+                </div>
+                <p class="project-description">
+                    Two AI agents, an analyst and a critic, debate one stock pick a day from real market data and post the result to Discord each morning. Every pick is logged and tracked afterwards, and a weekly reflection turns what happened into lessons both agents read before the next debate. It's a research project on paper, not a money machine, and the real test is whether it can beat just holding the index.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Claude Code</span>
+                    <span class="tech-tag">AI Agents</span>
+                    <span class="tech-tag">Pandas</span>
+                    <span class="tech-tag">yfinance</span>
+                    <span class="tech-tag">Discord</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="captain-alex" data-kind="ml iot">
+                <div class="project-header">
+                    <h2>Captain Alex</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    (Skills 2) Built during Thomas More Professional Week, Captain Alex is an IoT powered product meant to help farmers in East Africa against the many issues they face, like pests, unpredictable weather and soil conditions. In our team, I worked on the regression model that combined East African soil conditions with live weather data from OpenMeteo, to give farmers a daily report on their farm via SMS, alongside advice on how to maximize their yield.
                 </p>
                 <div class="project-tech">
                     <span class="tech-tag">Pandas</span>
-                    <span class="tech-tag">Scikit-learn</span>
+                    <span class="tech-tag">scikit-learn</span>
                     <span class="tech-tag">IoT</span>
                 </div>
-                <a href="https://github.com/PJUytterhoeven/CaptainAlex" class="project-github" target="_blank"><i class="fab fa-github"></i></a>
-            </div>
+                <a href="https://github.com/PJUytterhoeven/CaptainAlex" class="project-github" target="_blank" aria-label="Captain Alex on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
 
-            <div class="project-card" id="portfolio-website">
+            <article class="project-card" id="skooma-cats" data-kind="ml data">
                 <div class="project-header">
-                    <h3>Portfolio Website</h3>
+                    <h2>Skooma-Cats</h2>
                     <span class="project-year">2026</span>
                 </div>
                 <p class="project-description">
-                    This very website! A galactic-themed portfolio with randomized constellations for navigation.
-                    Built to showcase both technical and creative skills.
+                    (Deep Learning) Our team's Going Green challenge, in two halves. One predicts whether a mushroom is poisonous from deliberately noisy data and is hosted on AWS SageMaker. The other predicts hourly demand for the 100 busiest Citi Bike stations in New York, trained on hundreds of millions of trips.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">scikit-learn</span>
+                    <span class="tech-tag">XGBoost</span>
+                    <span class="tech-tag">AWS SageMaker</span>
+                    <span class="tech-tag">FastAPI</span>
+                </div>
+                <a href="https://github.com/WillemSterckx/Skooma-Cats" class="project-github" target="_blank" aria-label="Skooma-Cats on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="the-andersons" data-kind="web">
+                <div class="project-header">
+                    <h2>The Andersons</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    (Skills 2) In the second semester of our second year at Thomas More, we had to work on a project for a real company, in our case a care home. Similar to Grow Kasterlee, we built a functioning web application from the ground up, however this time we were given the database structure and use cases, along with a Figma design. We built the application using the TALL stack, and it features a resident management system, scheduling, event management, and user profiles for both staff and residents.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Tailwind CSS</span>
+                    <span class="tech-tag">Alpine.js</span>
+                    <span class="tech-tag">Livewire</span>
+                    <span class="tech-tag">Laravel</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="portfolio-website" data-kind="web">
+                <div class="project-header">
+                    <h2>Portfolio Website</h2>
+                    <span class="project-year">2026</span>
+                </div>
+                <p class="project-description">
+                    This very website! A galactic-themed portfolio you navigate by real constellations. The stars are placed from their actual coordinates and sized by their actual brightness, and the page favours whatever is up over Belgium when you open it.
                 </p>
                 <div class="project-tech">
                     <span class="tech-tag">HTML</span>
@@ -71,99 +312,16 @@
                     <span class="tech-tag">JavaScript</span>
                     <span class="tech-tag">SVG</span>
                 </div>
-                <a href="#" class="project-github" target="_blank"><i class="fab fa-github"></i></a>
-            </div>
+                <a href="https://github.com/aaryaray1/aaryaray1.github.io" class="project-github" target="_blank" aria-label="Portfolio Website on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
 
-            <div class="project-card" id="homelab">
+            <article class="project-card" id="grow-kasterlee" data-kind="web">
                 <div class="project-header">
-                    <h3>Homelab</h3>
-                    <span class="project-year">Ongoing</span>
-                </div>
-                <p class="project-description">
-                    Exploring IoT solutions and smart systems through homelab experimentation. Currently it is a set up of 2 laptops and a Raspberry Pi 4, hosting a music server (Jellyfin), a Minecraft server, and a cloud storage for my photos and videos. Future plans include a smart home hub for climate control and lights, home security and a router for it's own network.
-                </p>
-                <div class="project-tech">
-                    <span class="tech-tag">IoT</span>
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">Networking</span>
-                    <span class="tech-tag">Automation</span>
-                </div>
-            </div>
-
-            <div class="project-card" id="machine-learning">
-                <div class="project-header">
-                    <h3>Machine Learning</h3>
-                    <span class="project-year">Ongoing</span>
-                </div>
-                <p class="project-description">
-                    From working with AILabs (based in Kolkata) to build ML models for Diabetes prediction, regression model to predicy earthquakes during Cisco Career Exploration 2023.
-                </p>
-                <div class="project-tech">
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">Pandas</span>
-                    <span class="tech-tag">PyTorch</span>
-                    <span class="tech-tag">Sci-Kit Learn</span>
-                    <span class="tech-tag">NumPy</span>
-                </div>
-            </div>
-
-            <div class="project-card" id="good-times">
-                <div class="project-header">
-                    <h3>Good Times Music Blog</h3>
+                    <h2>Grow Kasterlee</h2>
                     <span class="project-year">2025</span>
                 </div>
                 <p class="project-description">
-                    (Web Development) Using the TALLstack, I built a music blog to share my thoughts on albums, artists, and the music industry. It features user authentication, a randomized page home page layout that's still easy to navigate, and a clean, modern design. It's a passion project that combines my love for music and web development.
-                </p>
-                <div class="project-tech">
-                    <span class="tech-tag">Tailwind CSS</span>
-                    <span class="tech-tag">Alpine.js</span>
-                    <span class="tech-tag">Laravel</span>
-                    <span class="tech-tag">Livewire</span>
-                </div>
-                <a href="https://github.com/aaryaray1/goodtimes" class="project-github" target="_blank"><i class="fab fa-github"></i></a>
-            </div>
-
-            <div class="project-card" id="speeds7ers">
-                <div class="project-header">
-                    <h3>Speeds7ers</h3>
-                    <span class="project-year">2024</span>
-                </div>
-                <p class="project-description">
-                    Built during a Thomas More hackathon for games involving Artificial Intelligence, Speeds7ers is a Tron-inspired game with multiple difficulties where you face off against a self-learning AI opponent powered using a DeepQ learning algorithm that learns from your gameplay patterns and adapts its strategy.
-                </p>
-                <div class="project-tech">
-                    <span class="tech-tag">Keras</span>
-                    <span class="tech-tag">PyTorch</span>
-                    <span class="tech-tag">PyGame</span>
-                </div>
-                <a href="https://github.com/aaryaray1/speeds7ers" class="project-github" target="_blank"><i class="fab fa-github"></i></a>
-            </div>
-
-            <div class="project-card" id="scout-agent-search">
-                <div class="project-header">
-                    <h3>Scout Agent Search</h3>
-                    <span class="project-year">Ongoing</span>
-                </div>
-                <p class="project-description">
-                    Scout is an open-source project I started after making my first OpenClaw agent. Initially I faced some difficulties pulling data from web sources, and after looking into it I realized that the way agents pull data from the web is optimized for human readability, but not for AI Consumption. As a result, I started building Scout, a "search engine" for OpenClaw models to pull data in recognizable JSON formats and produce more accurate and efficient results for users. Check back later for more progress!
-                </p>
-                <div class="project-tech">
-                    <span class="tech-tag">NumPy</span>
-                    <span class="tech-tag">Pydantic</span>
-                    <span class="tech-tag">OpenClaw</span>
-                    <span class="tech-tag">FastAPI</span>
-                </div>
-                <a href="https://github.com/aaryaray1/scout-agent-search" class="project-github" target="_blank"><i class="fab fa-github"></i></a>
-            </div>
-
-            <div class="project-card" id="grow-kasterlee">
-                <div class="project-header">
-                    <h3>Grow Kasterlee</h3>
-                    <span class="project-year">2025</span>
-                </div>
-                <p class="project-description">
-                    (Skills 2) For the first semester of our second year at Thomas More, we had to work on a project for a real company, in our case a gym in Kasterlee. We built a functioning web application from the ground up, from designing the database structure and use cases in StarUML, designing the UI/UX in Figma, and building the frontend and backend using the TALLstack. The application features a class schedule, booking system, event management, and user profiles.
+                    (Skills 2) For the first semester of our second year at Thomas More, we had to work on a project for a real company, in our case a gym in Kasterlee. We built a functioning web application from the ground up, from designing the database structure and use cases in StarUML and the UI/UX in Figma, to building the frontend and backend using the TALL stack. The application features a class schedule, booking system, event management, and user profiles.
                 </p>
                 <div class="project-tech">
                     <span class="tech-tag">Tailwind CSS</span>
@@ -173,44 +331,110 @@
                     <span class="tech-tag">StarUML</span>
                     <span class="tech-tag">Figma</span>
                 </div>
-            </div>
+            </article>
 
-            <div class="project-card" id="the-andersons">
+            <article class="project-card" id="good-times" data-kind="web">
                 <div class="project-header">
-                    <h3>The Andersons</h3>
-                    <span class="project-year">2026</span>
+                    <h2>Good Times Music Blog</h2>
+                    <span class="project-year">2025</span>
                 </div>
                 <p class="project-description">
-                    (Skills 2) In the second semester of our second year at Thomas More, we had to work on a project for a real company, in our case a care home. Similar to Grow Kasterlee, we built a functioning web application from the ground up, however this time we were given the database structure and use cases, along with a Figma design. We built the application using the TALLstack, and it features a resident management system, scheduling, event management, and user profiles for both staff and residents.
+                    (Web Development) Using the TALL stack, I built a music blog to share my thoughts on albums, artists, and the music industry. It features user authentication, a randomized home page layout that's still easy to navigate, and a clean, modern design. It's a passion project that combines my love for music and web development.
                 </p>
                 <div class="project-tech">
                     <span class="tech-tag">Tailwind CSS</span>
                     <span class="tech-tag">Alpine.js</span>
-                    <span class="tech-tag">Livewire</span>
                     <span class="tech-tag">Laravel</span>
+                    <span class="tech-tag">Livewire</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="speeds7ers" data-kind="ml games">
+                <div class="project-header">
+                    <h2>Speeds7ers</h2>
+                    <span class="project-year">2025</span>
+                </div>
+                <p class="project-description">
+                    Built during a Thomas More hackathon for games involving Artificial Intelligence, Speeds7ers is a Tron-inspired game with multiple difficulties where you face off against a self-learning AI opponent, powered by a Deep Q-Learning algorithm that learns from your gameplay patterns and adapts its strategy.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Keras</span>
+                    <span class="tech-tag">PyTorch</span>
+                    <span class="tech-tag">PyGame</span>
+                </div>
+                <a href="https://github.com/aaryaray1/speeds7ers" class="project-github" target="_blank" aria-label="Speeds7ers on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="project-card" id="homelab" data-kind="iot">
+                <div class="project-header">
+                    <h2>Homelab</h2>
+                    <span class="project-year">Ongoing</span>
+                </div>
+                <p class="project-description">
+                    Exploring IoT solutions and smart systems through homelab experimentation. Currently it is a setup of 2 laptops and a Raspberry Pi 4, hosting a music server (Jellyfin), a Minecraft server, and cloud storage for my photos and videos. Future plans include a smart home hub for climate control and lights, home security and a router for its own network.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">IoT</span>
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Networking</span>
+                    <span class="tech-tag">Automation</span>
+                </div>
+            </article>
+
+            <article class="project-card" id="machine-learning" data-kind="ml">
+                <div class="project-header">
+                    <h2>Machine Learning</h2>
+                    <span class="project-year">Ongoing</span>
+                </div>
+                <p class="project-description">
+                    Where it all started: building ML models for diabetes prediction with AILabs (based in Kolkata), and a regression model to predict earthquakes during Cisco Career Exploration 2023.
+                </p>
+                <div class="project-tech">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Pandas</span>
+                    <span class="tech-tag">PyTorch</span>
+                    <span class="tech-tag">scikit-learn</span>
+                    <span class="tech-tag">NumPy</span>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <dialog class="project-modal" id="projectModal" aria-labelledby="projectModalTitle">
+        <div class="project-modal-content">
+            <button type="button" class="modal-close" aria-label="Close project">&times;</button>
+            <h2 id="projectModalTitle" aria-live="polite"></h2>
+            <span class="modal-year"></span>
+            <p class="modal-description"></p>
+            <div class="modal-tech"></div>
+            <div class="modal-actions">
+                <a class="project-modal-github" target="_blank"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <div class="modal-steps">
+                    <button type="button" data-step="-1">Previous</button>
+                    <button type="button" data-step="1">Next</button>
                 </div>
             </div>
         </div>
-    </main>
+    </dialog>
 
     <footer class="footer">
         <div class="footer-links">
             <a href="index.html" class="footer-link">Home</a>
             <a href="about.html" class="footer-link">About Me</a>
             <a href="projects.html" class="footer-link">Projects</a>
-            <a href="https://www.linkedin.com/in/aarya-ray/" class="footer-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            <a href="https://github.com/aaryaray1" class="footer-link" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.kaggle.com/aaryaraychaudhuri" class="footer-link" target="_blank" aria-label="Kaggle"><i class="fab fa-kaggle"></i></a>
+            <a href="https://www.linkedin.com/in/aarya-ray/" class="footer-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            <a href="https://github.com/aaryaray1" class="footer-link" target="_blank" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://www.kaggle.com/aaryaraychaudhuri" class="footer-link" target="_blank" aria-label="Kaggle"><i class="fab fa-kaggle" aria-hidden="true"></i></a>
             <a href="assets/cv.pdf" class="footer-link" target="_blank">CV</a>
         </div>
-        <p>&copy; 2026 Aarya Ray Chaudhuri. All rights reserved.</p>
+        <p>&copy; 2027 Aarya Ray Chaudhuri. All rights reserved.</p>
     </footer>
 
     <script src="js/starfield.js"></script>
+    <script src="js/constellation-data.js"></script>
     <script src="js/constellations.js"></script>
-    <script src="js/blackhole.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/view-selector.js"></script>
     <script src="js/projects.js"></script>
+    <script src="js/view-selector.js" onerror="delete document.documentElement.dataset.view"></script>
+    <script src="js/blackhole.js"></script>
 </body>
 </html>

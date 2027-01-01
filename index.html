@@ -4,13 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aarya Ray Chaudhuri</title>
-    <meta name="description" content="Portfolio of Aarya Ray Chaudhuri, asoftware developer working in machine learning, full-stack web and IoT.">
+    <meta name="description" content="Portfolio of Aarya Ray Chaudhuri, a software developer working in machine learning, full-stack web and IoT.">
+    <meta name="theme-color" content="#04030A">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Aarya Ray Chaudhuri">
+    <meta property="og:description" content="Portfolio of Aarya Ray Chaudhuri, a software developer working in machine learning, full-stack web and IoT.">
+    <meta property="og:url" content="https://aaryaray1.github.io/">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/view-selector.css">
+    <script>
+        (function () {
+            var view = matchMedia('(max-width: 600px)').matches ? 'simplified' : 'constellation';
+            try {
+                var saved = localStorage.getItem('portfolioViewMode');
+                if (saved === 'simplified' || saved === 'constellation') view = saved;
+            } catch (e) {}
+            document.documentElement.dataset.view = view;
+        }());
+    </script>
 </head>
 <body class="page-with-stars home-page">
     <div class="stars-background"></div>
@@ -26,7 +42,8 @@
         </div>
     </nav>
 
-    <div id="simplifiedHomeContainer" style="display: none;">
+    <main class="home-main">
+    <div id="simplifiedHomeContainer">
         <div class="simplified-section">
             <div class="simplified-header">
                 <p class="kicker">Aarya Ray Chaudhuri</p>
@@ -37,33 +54,46 @@
             <div class="simplified-cards">
                 <a href="about.html" class="simplified-card-link">
                     <div class="simplified-card">
-                        <h3>Who I Am</h3>
+                        <h2>Who I Am</h2>
                         <p>A software developer with a keen interest in Machine Learning, AI, and full-stack development. I love turning ideas into reality through code.</p>
                     </div>
                 </a>
 
                 <a href="projects.html" class="simplified-card-link">
                     <div class="simplified-card">
-                        <h3>My Work</h3>
-                        <p>I've built IoT solutions for smart farming, developed full-stack applications, and explored machine learning applications in real-world scenarios.</p>
+                        <h2>My Work</h2>
+                        <p>I've built a scouting tool for VALORANT coaches, a music guessing game, IoT solutions for smart farming, and full-stack applications for real companies.</p>
                     </div>
                 </a>
             </div>
+
+            <section class="latest" aria-labelledby="latestTitle">
+                <h2 id="latestTitle">Latest projects</h2>
+                <ul class="latest-list">
+                    <li><a href="projects.html#tells"><span>Tells</span> <span class="latest-note">VALORANT scouting, checked on later matches</span></a></li>
+                    <li><a href="projects.html#psy-chef"><span>Psy-Chef</span> <span class="latest-note">A cooking assistant with no cloud model</span></a></li>
+                    <li><a href="projects.html#late-to-geel"><span>Late to Geel</span> <span class="latest-note">Where Belgian trains lose their time</span></a></li>
+                    <li><a href="projects.html#melodle"><span>Melodle</span> <span class="latest-note">Name the song from a tenth of a second</span></a></li>
+                </ul>
+            </section>
 
             <div class="simplified-footer-section">
                 <h2>Let's Connect</h2>
                 <div class="social-links">
                     <a href="https://www.linkedin.com/in/aarya-ray/" target="_blank" class="social-link">
-                        <i class="fab fa-linkedin"></i> LinkedIn
+                        <i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn
                     </a>
                     <a href="https://github.com/aaryaray1" target="_blank" class="social-link">
-                        <i class="fab fa-github"></i> GitHub
+                        <i class="fab fa-github" aria-hidden="true"></i> GitHub
                     </a>
                     <a href="https://www.kaggle.com/aaryaraychaudhuri" target="_blank" class="social-link">
-                        <i class="fab fa-kaggle"></i> Kaggle
+                        <i class="fab fa-kaggle" aria-hidden="true"></i> Kaggle
+                    </a>
+                    <a href="mailto:aaryaray2502@gmail.com" class="social-link">
+                        <i class="fas fa-envelope" aria-hidden="true"></i> Email
                     </a>
                     <a href="assets/cv.pdf" target="_blank" class="social-link">
-                        <i class="fas fa-file-pdf"></i> CV
+                        <i class="fas fa-file-pdf" aria-hidden="true"></i> CV
                     </a>
                 </div>
             </div>
@@ -75,28 +105,34 @@
             <p class="kicker">Aarya Ray Chaudhuri</p>
             <h1>Welcome to My <em>Galaxy</em></h1>
             <p class="lede">Explore my constellation of work and ideas</p>
-            <p class="sky-label" id="skyLabel"></p>
+            <div class="sky-caption">
+                <p class="sky-label" id="skyLabel"></p>
+                <button class="sky-shuffle" id="skyShuffle" type="button" hidden>Another constellation</button>
+            </div>
         </div>
-        <svg id="constellationCanvas" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="constellationCanvas" viewBox="0 0 800 600" role="group" aria-label="Site links as a constellation"></svg>
     </div>
+
+    </main>
 
     <footer class="footer">
         <div class="footer-links">
             <a href="index.html" class="footer-link">Home</a>
             <a href="about.html" class="footer-link">About Me</a>
             <a href="projects.html" class="footer-link">Projects</a>
-            <a href="https://www.linkedin.com/in/aarya-ray/" class="footer-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            <a href="https://github.com/aaryaray1" class="footer-link" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.kaggle.com/aaryaraychaudhuri" class="footer-link" target="_blank" aria-label="Kaggle"><i class="fab fa-kaggle"></i></a>
+            <a href="https://www.linkedin.com/in/aarya-ray/" class="footer-link" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
+            <a href="https://github.com/aaryaray1" class="footer-link" target="_blank" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://www.kaggle.com/aaryaraychaudhuri" class="footer-link" target="_blank" aria-label="Kaggle"><i class="fab fa-kaggle" aria-hidden="true"></i></a>
             <a href="assets/cv.pdf" class="footer-link" target="_blank">CV</a>
         </div>
-        <p>&copy; 2026 Aarya Ray Chaudhuri. All rights reserved.</p>
+        <p>&copy; 2027 Aarya Ray Chaudhuri. All rights reserved.</p>
     </footer>
 
     <script src="js/starfield.js"></script>
+    <script src="js/constellation-data.js"></script>
     <script src="js/constellations.js"></script>
-    <script src="js/view-selector.js"></script>
-    <script src="js/blackhole.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/view-selector.js" onerror="delete document.documentElement.dataset.view"></script>
+    <script src="js/blackhole.js"></script>
 </body>
 </html>

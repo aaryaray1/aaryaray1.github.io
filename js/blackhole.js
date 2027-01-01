@@ -23,16 +23,21 @@
 
     // one level into each container, so a paragraph or a card comes apart on its own
     const SHARDS = [
-        '.hero-text > *',
+        '.hero-text > :not(.sky-caption)',
+        '.sky-caption > *',
         '#constellationCanvas',
         '.projects-header > *',
-        '.constellation-view > *',
+        '#projectsConstellation',
+        '.project-filters > *',
+        '.project-index > *',
         '.project-card',
         '.about-header > *',
         '.about-text > *',
         '.skills-section',
         '.simplified-header > *',
         '.simplified-card-link',
+        '.latest > h2',
+        '.latest-list a',
         '.simplified-footer-section > h2',
         '.simplified-footer-section .social-link',
         '.footer-links > *',
@@ -49,7 +54,10 @@
 
     function seen(el) {
         const box = el.getBoundingClientRect();
-        return box.width >= 0.5 && box.height >= 0.5;
+        // off screen pieces are not worth the frames
+        return box.width >= 0.5 && box.height >= 0.5
+            && box.bottom > 0 && box.top < window.innerHeight
+            && box.right > 0 && box.left < window.innerWidth;
     }
 
     function textLength(el) {
@@ -536,6 +544,8 @@
         button.addEventListener('click', (e) => {
             const href = button.getAttribute('href');
             if (!href) return;
+            // leave open in new tab alone
+            if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
             // reduced motion just gets the link
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

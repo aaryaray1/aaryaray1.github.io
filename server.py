@@ -1,49 +1,50 @@
 #!/usr/bin/env python3
 
 import http.server
-import socketserver
-import os
-import sys
 from pathlib import Path
 
-# Configuration
 PORT = 8000
-DIRECTORY = Path(__file__).parent
+DIRECTORY = Path(__file__).resolve().parent
+PUBLIC = {"index.html", "about.html", "projects.html", "css", "js", "assets"}
 
-class MyHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
+
+class PortfolioHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DIRECTORY), **kwargs)
-    
+
+    # only the files of the site, never .git, this script or a folder listing
+    def send_head(self):
+        if self.path.split("?")[0] == "/":
+            self.path = "/index.html"
+        try:
+            target = Path(self.translate_path(self.path)).resolve()
+            allowed = target.is_file() and target.relative_to(DIRECTORY).parts[0] in PUBLIC
+        except (ValueError, OSError):
+            allowed = False
+        if not allowed:
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def end_headers(self):
-        # Add cache control headers
-        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Expires', '0')
+        self.send_header("Cache-Control", "no-store")
         super().end_headers()
-    
-    def log_message(self, format, *args):
-        # Enhanced logging
-        print(f"[{self.log_date_time_string()}] {format % args}")
+
+
+class PortfolioServer(http.server.ThreadingHTTPServer):
+    # the default of 5 refuses a browser loading the whole page at once
+    request_queue_size = 128
 
 
 def run_server():
-    print(f"\n{'='*60}")
-    print("Portfolio Website Server")
-    print(f"{'='*60}\n")
-    print(f"Serving from: {DIRECTORY}")
-    print(f"Server running at: http://127.0.0.1:{PORT}")
-    print(f"Open your browser and visit: http://127.0.0.1:{PORT}\n")
-    print("To access from another device on your network:")
-    print("  Find your server laptop's IP and use: http://<your-laptop-ip>:{}\n".format(PORT))
-    print("Press Ctrl+C to stop the server\n")
-    print(f"{'='*60}\n")
-    
-    with socketserver.TCPServer(("", PORT), MyHTTPRequestHandler) as httpd:
+    with PortfolioServer(("", PORT), PortfolioHandler) as httpd:
+        print(f"Portfolio running at http://127.0.0.1:{PORT}")
+        print(f"From another device on your network: http://<this-laptop-ip>:{PORT}")
+        print("Ctrl+C to stop")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
-            print("\n\nServer stopped.")
-            sys.exit(0)
+            print("\nServer stopped")
 
 
 if __name__ == "__main__":
