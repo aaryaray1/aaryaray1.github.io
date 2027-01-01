@@ -116,7 +116,10 @@
     function step(by) {
         const shown = projects.filter(matches);
         const at = shown.findIndex((project) => project.id === openId);
+        const focused = document.activeElement;
         fillDialog(shown[(at + by + shown.length) % shown.length]);
+        // the next project may not have the link that was focused, close is up by the title
+        if (focused.hidden) dialog.querySelector('.modal-close').focus({ preventScroll: true });
     }
 
     dialog.querySelector('.modal-close').addEventListener('click', () => dialog.close());

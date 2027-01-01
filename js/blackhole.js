@@ -60,22 +60,28 @@
             if (!made[name]) made[name] = makeCanvas(document.createElement('canvas'), wide, height, dpr);
             return made[name];
         };
-        const next = { x: 0, y: 0, row: 0 };
+        const next = { x: 0, y: 0, row: 0, page: 0 };
 
-        // left to right in rows, null once it is full
+        // left to right in rows, then on to another sheet
         const spot = (width, height) => {
             if (next.x + width > wide) {
                 next.x = 0;
                 next.y += next.row;
                 next.row = 0;
             }
-            if (width > wide || next.y + height > ATLAS_HEIGHT) return null;
-            const at = { x: next.x, y: next.y };
+            if (width > wide || height > ATLAS_HEIGHT) return null;
+            if (next.y + height > ATLAS_HEIGHT) {
+                next.x = 0;
+                next.y = 0;
+                next.row = 0;
+                next.page++;
+            }
+            const at = { x: next.x, y: next.y, sheet: sheet('atlas' + next.page, ATLAS_HEIGHT) };
             next.x += Math.ceil(width) + 1;
             next.row = Math.max(next.row, Math.ceil(height) + 1);
             return at;
         };
-        return { dpr, spot, cards: () => sheet('cards', high), text: () => sheet('text', high), atlas: () => sheet('atlas', ATLAS_HEIGHT) };
+        return { dpr, spot, cards: () => sheet('cards', high), text: () => sheet('text', high) };
     }
 
     function visible(colour) {
@@ -122,9 +128,12 @@
         }
     }
 
+    function isFilled(cs) {
+        return cs.backgroundImage !== 'none' || visible(cs.backgroundColor);
+    }
+
     function hasBox(cs) {
-        return cs.backgroundImage !== 'none' || visible(cs.backgroundColor)
-            || SIDES.some((side) => parseFloat(cs['border' + side + 'Width']) > 0);
+        return isFilled(cs) || SIDES.some((side) => parseFloat(cs['border' + side + 'Width']) > 0);
     }
 
     function setFont(ctx, cs, size) {
@@ -177,14 +186,16 @@
 
         // sx and sy say where on the sheet the piece was painted
         const cut = (layer, sheet, left, top, width, height, sx = left, sy = top) => {
+            if (!onScreen(new DOMRect(left, top, width, height))) return;
             pieces.push({ layer, canvas: sheet.canvas, sx, sy, width, height, x: left + width / 2, y: top + height / 2 });
         };
 
         // painted alone, so a neighbour never comes along in its crop
         function cutAlone(layer, alpha, left, top, width, height, paint) {
+            if (!onScreen(new DOMRect(left, top, width, height))) return;
             const spot = sheets.spot(width, height);
             if (!spot) return;
-            const sheet = sheets.atlas();
+            const sheet = spot.sheet;
             sheet.ctx.save();
             sheet.ctx.beginPath();
             sheet.ctx.rect(spot.x, spot.y, width, height);
@@ -309,7 +320,14 @@
         }
 
         function copyBox(box, cs, alpha) {
-            // a card comes apart in bands, a chip or a rule falls whole
+            // a rule under a row is all there is to copy of it
+            if (!isFilled(cs) && !(parseFloat(cs.borderLeftWidth) > 0)) {
+                const rule = (top) => cutAlone(CHIP, alpha, box.left, top, box.width, 3, (ctx) => paintBox(ctx, box, cs));
+                if (parseFloat(cs.borderTopWidth) > 0) rule(box.top - 1);
+                if (parseFloat(cs.borderBottomWidth) > 0) rule(box.bottom - 2);
+                return;
+            }
+            // a card comes apart in bands, a chip falls whole
             if (box.height < 60) {
                 cutAlone(CHIP, alpha, box.left, box.top, box.width, box.height, (ctx) => paintBox(ctx, box, cs));
                 return;
