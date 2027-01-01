@@ -80,6 +80,16 @@
         filters.hidden = false;
     }
 
+    function copyLink(source, link) {
+        link.hidden = !source;
+        if (source) {
+            link.href = source.href;
+            link.setAttribute('aria-label', source.getAttribute('aria-label'));
+        } else {
+            link.removeAttribute('href');
+        }
+    }
+
     function fillDialog(project) {
         openId = project.id;
         dialog.querySelector('#projectModalTitle').textContent = project.name;
@@ -91,15 +101,8 @@
         tech.className = 'modal-tech';
         dialog.querySelector('.modal-tech').replaceWith(tech);
 
-        const source = project.card.querySelector('.project-github');
-        const link = dialog.querySelector('.project-modal-github');
-        link.hidden = !source;
-        if (source) {
-            link.href = source.href;
-            link.setAttribute('aria-label', source.getAttribute('aria-label'));
-        } else {
-            link.removeAttribute('href');
-        }
+        copyLink(project.card.querySelector('.project-site'), dialog.querySelector('.project-site'));
+        copyLink(project.card.querySelector('.project-github'), dialog.querySelector('.project-modal-github'));
         dialog.scrollTop = 0;
         // keeps a shared link on the project being shown
         if (window.location.hash) history.replaceState(history.state, '', '#' + project.id);

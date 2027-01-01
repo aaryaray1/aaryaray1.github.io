@@ -1,4 +1,4 @@
-// clicking the black hole tears the page up and spirals every piece into it
+// clicking the black hole copies the page onto one canvas and spirals every piece of it in
 
 (function () {
     'use strict';
@@ -8,421 +8,430 @@
     const LEAD = 420;
     const SPAN = FALL + LEAD;
     const SWIRL = 3.0;
-    // keyframes per piece, all parsed on the click
-    const STEPS = 12;
     // letters while this lasts, words after
-    const BUDGET = 420;
-    // ceiling on moving pieces, so one long page cannot swamp the first frame
-    const CAP = 420;
-    // room round a ribbon so its glow is not clipped with it
-    const HALO = 40;
-    // every piece rasters at the widest scale it reaches, so this is not free
+    const BUDGET = 160;
+    // longest text that comes apart letter by letter
+    const SHORT = 120;
     const STRETCH = 4;
+    const LINES_FADE = 420;
+    // most pixels one sheet may hold, a 4k screen gets a slightly softer copy
+    const SHEET_PIXELS = 5e6;
+    const ATLAS_HEIGHT = 480;
+    // what lies over what, cards at the bottom and writing on top
+    const CARD = 0;
+    const CHIP = 1;
+    const DIM_STAR = 2;
+    const STAR = 3;
+    const TEXT = 4;
 
     const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+    const COLOURS = /rgba?\([^)]+\)/g;
 
-    // one level into each container, so a paragraph or a card comes apart on its own
-    const SHARDS = [
-        '.hero-text > :not(.sky-caption)',
-        '.sky-caption > *',
-        '#constellationCanvas',
-        '.projects-header > *',
-        '#projectsConstellation',
-        '.project-filters > *',
-        '.project-index > *',
-        '.project-card',
-        '.about-header > *',
-        '.about-text > *',
-        '.skills-section',
-        '.simplified-header > *',
-        '.simplified-card-link',
-        '.latest > h2',
-        '.latest-list a',
-        '.simplified-footer-section > h2',
-        '.simplified-footer-section .social-link',
-        '.footer-links > *',
-        '.footer > p',
-        '.view-toggle-btn'
-    ].join(', ');
-
-    let budget = 0;
+    // everything on the page that falls
+    const ROOTS = 'main, .footer, .view-toggle-btn';
 
     function centreOf(el) {
         const box = el.getBoundingClientRect();
         return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
     }
 
-    function seen(el) {
-        const box = el.getBoundingClientRect();
-        // off screen pieces are not worth the frames
+    function onScreen(box) {
         return box.width >= 0.5 && box.height >= 0.5
             && box.bottom > 0 && box.top < window.innerHeight
             && box.right > 0 && box.left < window.innerWidth;
     }
 
-    function textLength(el) {
-        return (el.textContent || '').replace(/\s+/g, ' ').trim().length;
+    function makeCanvas(canvas, width, height, dpr) {
+        canvas.width = Math.ceil(width * dpr);
+        canvas.height = Math.ceil(height * dpr);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no canvas to draw on');
+        ctx.scale(dpr, dpr);
+        return { canvas, ctx };
     }
 
-    // roughly what taking this apart costs, bands plus text, the cap gate is not exact
-    function costOf(el) {
-        const bands = filled(getComputedStyle(el)) ? Math.min(9, Math.round(el.getBoundingClientRect().height / 26)) : 0;
-        const n = textLength(el);
-        if (!n) return bands || 1;
-        if (n <= 120 && budget >= n) return bands + n;
-        return bands + (el.textContent || '').trim().split(/\s+/).length;
+    // cards and writing are painted where they stand, small things get a spot of their own
+    function makeSheets() {
+        const wide = window.innerWidth;
+        const high = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(SHEET_PIXELS / (wide * high)));
+        const made = {};
+        const sheet = (name, height) => {
+            if (!made[name]) made[name] = makeCanvas(document.createElement('canvas'), wide, height, dpr);
+            return made[name];
+        };
+        const next = { x: 0, y: 0, row: 0 };
+
+        // left to right in rows, null once it is full
+        const spot = (width, height) => {
+            if (next.x + width > wide) {
+                next.x = 0;
+                next.y += next.row;
+                next.row = 0;
+            }
+            if (width > wide || next.y + height > ATLAS_HEIGHT) return null;
+            const at = { x: next.x, y: next.y };
+            next.x += Math.ceil(width) + 1;
+            next.row = Math.max(next.row, Math.ceil(height) + 1);
+            return at;
+        };
+        return { dpr, spot, cards: () => sheet('cards', high), text: () => sheet('text', high), atlas: () => sheet('atlas', ATLAS_HEIGHT) };
     }
 
-    // short and still in budget gets letters, a wall of prose gets words
-    function grain(el, out) {
-        const n = textLength(el);
-        if (n <= 120 && budget >= n && out.length + n <= CAP) {
-            budget -= n;
-            return true;
+    function visible(colour) {
+        return colour !== 'transparent' && !/, 0\)$/.test(colour);
+    }
+
+    function paintBox(ctx, box, cs) {
+        const radius = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, box.width / 2, box.height / 2);
+        const round = cs.borderTopLeftRadius.endsWith('%') ? Math.min(box.width, box.height) / 2 : radius;
+        const outline = (inset) => {
+            ctx.beginPath();
+            ctx.roundRect(box.left + inset, box.top + inset, box.width - inset * 2, box.height - inset * 2, Math.max(0, round - inset));
+        };
+
+        if (visible(cs.backgroundColor)) {
+            outline(0);
+            ctx.fillStyle = cs.backgroundColor;
+            ctx.fill();
         }
-        budget -= Math.ceil(n / 5);
-        return false;
+        const stops = cs.backgroundImage.match(COLOURS);
+        if (stops) {
+            const wash = ctx.createLinearGradient(0, box.top, 0, box.bottom);
+            stops.forEach((colour, i) => wash.addColorStop(stops.length > 1 ? i / (stops.length - 1) : 0, colour));
+            outline(0);
+            ctx.fillStyle = wash;
+            ctx.fill();
+        }
+
+        const widths = SIDES.map((side) => parseFloat(cs['border' + side + 'Width']) || 0);
+        if (widths.every((width) => width > 0)) {
+            outline(widths[0] / 2);
+            ctx.lineWidth = widths[0];
+            ctx.strokeStyle = cs.borderTopColor;
+            ctx.stroke();
+            return;
+        }
+        if (widths[0]) {
+            ctx.fillStyle = cs.borderTopColor;
+            ctx.fillRect(box.left, box.top, box.width, widths[0]);
+        }
+        if (widths[2]) {
+            ctx.fillStyle = cs.borderBottomColor;
+            ctx.fillRect(box.left, box.bottom - widths[2], box.width, widths[2]);
+        }
     }
 
-    function splitText(node, perChar, out) {
-        const frag = document.createDocumentFragment();
-
-        node.nodeValue.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (!part.trim()) {
-                frag.appendChild(document.createTextNode(part));
-                return;
-            }
-
-            const word = document.createElement('span');
-            word.className = 'bh-word';
-
-            if (perChar) {
-                Array.from(part).forEach((ch) => {
-                    const bit = document.createElement('span');
-                    bit.className = 'bh-bit';
-                    bit.textContent = ch;
-                    word.appendChild(bit);
-                    out.push(bit);
-                });
-            } else {
-                word.classList.add('bh-bit');
-                word.textContent = part;
-                out.push(word);
-            }
-
-            frag.appendChild(word);
-        });
-
-        node.parentNode.replaceChild(frag, node);
-    }
-
-    // worth shredding, something paints across the box not just a rule round it
-    function filled(cs) {
-        return cs.backgroundImage !== 'none'
-            || (cs.backgroundColor !== 'transparent' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)')
-            || cs.boxShadow !== 'none';
-    }
-
-    function edged(cs) {
-        return (cs.backdropFilter && cs.backdropFilter !== 'none')
+    function hasBox(cs) {
+        return cs.backgroundImage !== 'none' || visible(cs.backgroundColor)
             || SIDES.some((side) => parseFloat(cs['border' + side + 'Width']) > 0);
     }
 
-    // anything left behind would sit still over a page that is falling
-    function stripBox(el) {
-        el.style.backgroundColor = 'transparent';
-        el.style.backgroundImage = 'none';
-        el.style.boxShadow = 'none';
-        el.style.borderColor = 'transparent';
-        el.style.backdropFilter = 'none';
-        el.style.webkitBackdropFilter = 'none';
+    function setFont(ctx, cs, size) {
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+        ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
     }
 
-    // lands a ribbon in the layer its source sat in, so a box never jumps its own text
-    function stackOf(el) {
-        let node = el;
-        while (node && node !== document.body) {
-            const z = parseInt(getComputedStyle(node).zIndex, 10);
-            if (!isNaN(z)) return Math.max(1, z - 1);
-            node = node.parentElement;
-        }
-        return 45;
-    }
+    const shapePath = {
+        circle: (s) => { const p = new Path2D(); p.arc(s.cx.baseVal.value, s.cy.baseVal.value, s.r.baseVal.value, 0, Math.PI * 2); return p; },
+        line: (s) => { const p = new Path2D(); p.moveTo(s.x1.baseVal.value, s.y1.baseVal.value); p.lineTo(s.x2.baseVal.value, s.y2.baseVal.value); return p; },
+        rect: (s) => { const p = new Path2D(); p.roundRect(s.x.baseVal.value, s.y.baseVal.value, s.width.baseVal.value, s.height.baseVal.value, s.rx.baseVal.value); return p; },
+        path: (s) => new Path2D(s.getAttribute('d'))
+    };
 
-    function paintBox(cs, el) {
-        el.style.backgroundColor = cs.backgroundColor;
-        el.style.backgroundImage = cs.backgroundImage;
-        el.style.backgroundSize = cs.backgroundSize;
-        el.style.backgroundPosition = cs.backgroundPosition;
-        el.style.backgroundRepeat = cs.backgroundRepeat;
-        el.style.borderRadius = cs.borderRadius;
-        el.style.boxShadow = cs.boxShadow;
-        SIDES.forEach((side) => {
-            el.style['border' + side + 'Width'] = cs['border' + side + 'Width'];
-            el.style['border' + side + 'Style'] = cs['border' + side + 'Style'];
-            el.style['border' + side + 'Color'] = cs['border' + side + 'Color'];
-        });
-    }
+    function paintShape(ctx, shape, dpr, glow) {
+        const make = shapePath[shape.tagName.toLowerCase()];
+        const ctm = shape.getScreenCTM();
+        if (!make || !ctm) return;
+        const cs = getComputedStyle(shape);
+        const path = make(shape);
 
-    // a card background arrives whole, these bands shred it, no blur per band
-    function ribbons(el, cs, out) {
-        const box = el.getBoundingClientRect();
-        const bands = Math.max(2, Math.min(9, Math.round(box.height / 26)));
-        const band = box.height / bands;
-        const layer = stackOf(el);
-
-        for (let i = 0; i < bands; i++) {
-            const clip = document.createElement('div');
-            clip.className = 'bh-ribbon';
-            clip.style.left = (box.left - HALO).toFixed(1) + 'px';
-            clip.style.top = (box.top - HALO).toFixed(1) + 'px';
-            clip.style.width = (box.width + HALO * 2).toFixed(1) + 'px';
-            clip.style.height = (box.height + HALO * 2).toFixed(1) + 'px';
-            clip.style.zIndex = layer;
-            clip.style.clipPath = 'inset(' + (HALO + i * band).toFixed(1) + 'px 0 ' +
-                (HALO + (bands - 1 - i) * band).toFixed(1) + 'px 0)';
-
-            const face = document.createElement('div');
-            face.className = 'bh-ribbon-face';
-            face.style.left = HALO + 'px';
-            face.style.top = HALO + 'px';
-            face.style.width = box.width.toFixed(1) + 'px';
-            face.style.height = box.height.toFixed(1) + 'px';
-            paintBox(cs, face);
-
-            clip.appendChild(face);
-            document.body.appendChild(clip);
-
-            out.push({
-                el: clip,
-                x: box.left + box.width / 2,
-                y: box.top + (i + 0.5) * band,
-                span: Math.max(box.width, band),
-                origin: (HALO + box.width / 2).toFixed(1) + 'px ' + (HALO + (i + 0.5) * band).toFixed(1) + 'px'
-            });
-        }
-
-        stripBox(el);
-    }
-
-    // the lines joining the stars cannot survive the stars scattering, so they go first
-    function shatterSvg(svg, out) {
-        const groups = svg.querySelectorAll('.star-group');
-        if (!groups.length || out.length + groups.length > CAP) return false;
-
-        // js/constellations.js redraws on resize and would throw away these stars
-        delete svg.__constellation;
-
-        svg.querySelectorAll('.constellation-lines').forEach((lines) => {
-            lines.animate([{ opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
-        });
-
-        groups.forEach((group) => {
-            if (seen(group)) out.push(group);
-        });
-
-        return true;
-    }
-
-    function shatter(el, out) {
-        // full up, so the caller drops this in whole instead of leaving half of it standing
-        if (out.length >= CAP) return false;
-
-        const kids = Array.prototype.slice.call(el.childNodes);
-        const cs = getComputedStyle(el);
-        let torn = false;
-        let perChar = false;
-        let asked = false;
-
-        if (filled(cs)) {
-            ribbons(el, cs, out);
-            torn = true;
-        } else if (edged(cs)) {
-            // a hairline rule is not worth a band, but cannot hang in the air either
-            stripBox(el);
-        }
-
-        kids.forEach((node) => {
-            if (node.nodeType === 3) {
-                if (!node.nodeValue.trim()) return;
-                if (!asked) {
-                    perChar = grain(el, out);
-                    asked = true;
-                }
-                splitText(node, perChar, out);
-                torn = true;
-                return;
+        ctx.save();
+        ctx.globalAlpha *= parseFloat(cs.opacity);
+        ctx.transform(ctm.a, ctm.b, ctm.c, ctm.d, ctm.e, ctm.f);
+        if (cs.fill !== 'none' && visible(cs.fill)) {
+            if (glow) {
+                ctx.shadowColor = 'rgba(214, 196, 250, 0.9)';
+                ctx.shadowBlur = glow * dpr;
             }
+            ctx.fillStyle = cs.fill;
+            ctx.fill(path);
+            ctx.shadowBlur = 0;
+        }
+        if (cs.stroke !== 'none') {
+            ctx.lineWidth = parseFloat(cs.strokeWidth) / (cs.vectorEffect === 'non-scaling-stroke' ? ctm.a : 1);
+            ctx.lineCap = cs.strokeLinecap;
+            ctx.strokeStyle = cs.stroke;
+            ctx.stroke(path);
+        }
+        ctx.restore();
+    }
 
-            if (node.nodeType !== 1) return;
+    // reads the page once and never changes it, so nothing is laid out again
+    function copyPage() {
+        const sheets = makeSheets();
+        const pieces = [];
+        const lines = [];
+        const range = document.createRange();
+        let budget = BUDGET;
 
-            const tag = node.tagName.toLowerCase();
-            if (tag === 'script' || tag === 'style' || tag === 'br') return;
-            if (!seen(node)) return;
+        // sx and sy say where on the sheet the piece was painted
+        const cut = (layer, sheet, left, top, width, height, sx = left, sy = top) => {
+            pieces.push({ layer, canvas: sheet.canvas, sx, sy, width, height, x: left + width / 2, y: top + height / 2 });
+        };
 
-            if (tag === 'svg') {
-                if (shatterSvg(node, out)) {
-                    torn = true;
+        // painted alone, so a neighbour never comes along in its crop
+        function cutAlone(layer, alpha, left, top, width, height, paint) {
+            const spot = sheets.spot(width, height);
+            if (!spot) return;
+            const sheet = sheets.atlas();
+            sheet.ctx.save();
+            sheet.ctx.beginPath();
+            sheet.ctx.rect(spot.x, spot.y, width, height);
+            sheet.ctx.clip();
+            sheet.ctx.translate(spot.x - left, spot.y - top);
+            sheet.ctx.globalAlpha = alpha;
+            paint(sheet.ctx);
+            sheet.ctx.restore();
+            cut(layer, sheet, left, top, width, height, spot.x, spot.y);
+        }
+
+        function boxOf(node, from, to) {
+            range.setStart(node, from);
+            range.setEnd(node, to);
+            return range.getBoundingClientRect();
+        }
+
+        // a word broken at a hyphen is one fragment per line
+        function fragments(node, from, to) {
+            range.setStart(node, from);
+            range.setEnd(node, to);
+            if (range.getClientRects().length < 2) return [[from, to]];
+            const found = [];
+            let top = null;
+            for (let i = from; i < to; i++) {
+                const box = boxOf(node, i, i + 1);
+                if (top === null || Math.abs(box.top - top) > box.height / 2) {
+                    found.push([i, i + 1]);
+                    top = box.top;
+                } else {
+                    found[found.length - 1][1] = i + 1;
+                }
+            }
+            return found;
+        }
+
+        function copyText(node, cs, alpha) {
+            const words = node.nodeValue.matchAll(/\S+/g);
+            const parent = node.parentElement;
+            const length = parent.textContent.trim().length;
+            const perLetter = length <= SHORT && budget >= length;
+            if (perLetter) budget -= node.nodeValue.trim().length;
+
+            const sheet = sheets.text();
+            const ctx = sheet.ctx;
+            const ctm = parent.ownerSVGElement ? parent.getScreenCTM() : null;
+            setFont(ctx, cs, parseFloat(cs.fontSize) * (ctm ? ctm.a : 1));
+            ctx.fillStyle = ctm ? cs.fill : cs.color;
+            ctx.globalAlpha = alpha;
+            const ascent = ctx.measureText('x').fontBoundingBoxAscent;
+            const shown = (text) => (cs.textTransform === 'uppercase' ? text.toUpperCase() : text);
+
+            const copyFragment = ([from, to]) => {
+                const whole = boxOf(node, from, to);
+                if (!onScreen(whole)) return;
+                ctx.fillText(shown(node.nodeValue.slice(from, to)), whole.left, whole.top + ascent);
+
+                if (!perLetter) {
+                    cut(TEXT, sheet, whole.left - 1, whole.top, whole.width + 3, whole.height);
                     return;
                 }
-            } else if (textLength(node) && shatter(node, out)) {
-                torn = true;
-                return;
-            }
+                for (let i = from; i < to; i++) {
+                    const box = boxOf(node, i, i + 1);
+                    if (box.width) cut(TEXT, sheet, box.left, box.top, box.width, box.height);
+                }
+            };
+            for (const word of words) fragments(node, word.index, word.index + word[0].length).forEach(copyFragment);
+        }
 
-            out.push(node);
-            torn = true;
-        });
-
-        return torn;
-    }
-
-    function collect(hole) {
-        const pieces = [];
-        budget = BUDGET;
-
-        document.querySelectorAll(SHARDS).forEach((root) => {
-            if (!seen(root)) return;
-            if (root.tagName.toLowerCase() === 'svg') {
-                if (!shatterSvg(root, pieces)) pieces.push(root);
-                return;
-            }
-            // no room left to take this one apart, so it drops in one piece
-            if (pieces.length + costOf(root) > CAP) {
-                pieces.push(root);
-                return;
-            }
-            if (!shatter(root, pieces)) pieces.push(root);
-        });
-
-        const shards = [];
-
-        pieces.forEach((piece) => {
-            // a ribbon is a descriptor, a node is not, and an svg node has its own x and y
-            const made = !piece.nodeType;
-            const el = made ? piece.el : piece;
-            let x = made ? piece.x : undefined;
-            let y = made ? piece.y : undefined;
-            let origin = (made && piece.origin) || '50% 50%';
-            let frame = 'border-box';
-            let span = made ? piece.span : undefined;
-            let scale = 1;
-            let pre = '';
-            let post = '';
-
-            if (x === undefined) {
-                const box = el.getBoundingClientRect();
-                if (box.width < 0.5 || box.height < 0.5) return;
-                x = box.left + box.width / 2;
-                y = box.top + box.height / 2;
-                span = Math.max(box.width, box.height);
-            }
-
-            // one unmeasurable piece would poison the tear line for every other
-            if (!isFinite(x) || !isFinite(y)) return;
-
-            // inside an svg a transform is in user units and the origin has to be spelled out
-            if (el.ownerSVGElement) {
-                const ctm = el.getScreenCTM();
-                scale = ctm ? Math.hypot(ctm.a, ctm.b) || 1 : 1;
-                const bb = el.getBBox();
-                const cx = bb.x + bb.width / 2;
-                const cy = bb.y + bb.height / 2;
-                origin = '0px 0px';
-                frame = 'view-box';
-                pre = 'translate(' + cx.toFixed(2) + 'px, ' + cy.toFixed(2) + 'px) ';
-                post = ' translate(' + (-cx).toFixed(2) + 'px, ' + (-cy).toFixed(2) + 'px)';
-            }
-
-            const dx = x - hole.x;
-            const dy = y - hole.y;
-
-            shards.push({
-                el: el,
-                x: x,
-                y: y,
-                a: Math.atan2(dy, dx),
-                r: Math.hypot(dx, dy) || 0.001,
-                scale: scale,
-                origin: origin,
-                frame: frame,
-                // a letter draws out into a thread, a slab of card is long already
-                grow: Math.max(1.5, Math.min(STRETCH, 260 / Math.max(span, 1))),
-                pre: pre,
-                post: post,
-                bite: 2
+        // icon fonts live in ::before, which has no text node to read
+        function copyIcon(el, box, alpha) {
+            const cs = getComputedStyle(el, '::before');
+            const glyph = cs.content.replace(/^"|"$/g, '');
+            if (!glyph || glyph === 'none' || glyph === 'normal') return;
+            cutAlone(TEXT, alpha, box.left - 2, box.top - 2, box.width + 4, box.height + 4, (ctx) => {
+                setFont(ctx, cs, parseFloat(cs.fontSize));
+                ctx.fillStyle = cs.color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(glyph, box.left + box.width / 2, box.top + box.height / 2);
             });
-        });
+        }
 
-        return shards;
+        function copyStar(group, alpha) {
+            const circles = Array.from(group.querySelectorAll('circle:not(.constellation-hit)'));
+            const half = Math.max(...circles.map((circle) => circle.getBoundingClientRect().width / 2)) + 8;
+            const at = centreOf(circles[0]);
+            const plain = group.classList.contains('star-group-decorative');
+            cutAlone(plain ? DIM_STAR : STAR, alpha, at.x - half, at.y - half, half * 2, half * 2, (ctx) => {
+                circles.forEach((circle) => {
+                    paintShape(ctx, circle, sheets.dpr, circle.classList.contains('constellation-star') ? 12 : 0);
+                });
+            });
+
+            const label = group.querySelector('text');
+            if (label) {
+                const cs = getComputedStyle(label);
+                copyText(label.firstChild, cs, alpha * parseFloat(cs.opacity));
+            }
+        }
+
+        function copySky(svg, alpha) {
+            svg.querySelectorAll('.constellation-lines line').forEach((line) => {
+                const ctm = line.getScreenCTM();
+                const cs = getComputedStyle(line);
+                // a line still drawing itself in is only copied as far as it got
+                const drawn = cs.strokeDasharray === 'none' ? 1 : 1 - (parseFloat(cs.strokeDashoffset) || 0);
+                if (!ctm || drawn <= 0) return;
+                const at = (x, y) => ({ x: ctm.a * x + ctm.e, y: ctm.d * y + ctm.f });
+                const from = at(line.x1.baseVal.value, line.y1.baseVal.value);
+                const end = at(line.x2.baseVal.value, line.y2.baseVal.value);
+                lines.push({
+                    from,
+                    to: { x: from.x + (end.x - from.x) * drawn, y: from.y + (end.y - from.y) * drawn },
+                    colour: cs.stroke,
+                    alpha: alpha * parseFloat(cs.opacity)
+                });
+            });
+            svg.querySelectorAll('.star-group').forEach((group) => {
+                if (onScreen(group.getBoundingClientRect())) copyStar(group, alpha);
+            });
+        }
+
+        function copyBox(box, cs, alpha) {
+            // a card comes apart in bands, a chip or a rule falls whole
+            if (box.height < 60) {
+                cutAlone(CHIP, alpha, box.left, box.top, box.width, box.height, (ctx) => paintBox(ctx, box, cs));
+                return;
+            }
+            const sheet = sheets.cards();
+            sheet.ctx.globalAlpha = alpha;
+            paintBox(sheet.ctx, box, cs);
+            const bands = Math.min(9, Math.round(box.height / 26));
+            const band = box.height / bands;
+            for (let i = 0; i < bands; i++) cut(CARD, sheet, box.left, box.top + i * band, box.width, band);
+        }
+
+        function walk(el, alpha) {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return;
+            const own = alpha * parseFloat(cs.opacity);
+            const box = el.getBoundingClientRect();
+            if (own < 0.02 || !onScreen(box)) return;
+
+            if (el.tagName.toLowerCase() === 'svg') {
+                if (el.querySelector('.star-group')) {
+                    copySky(el, own);
+                    return;
+                }
+                cutAlone(TEXT, own, box.left, box.top, box.width, box.height, (ctx) => {
+                    el.querySelectorAll('circle, line, rect, path').forEach((shape) => paintShape(ctx, shape, sheets.dpr, 0));
+                });
+                return;
+            }
+
+            // the footer is as wide as the page, its wash would read as a slab
+            if (hasBox(cs) && !el.classList.contains('footer')) copyBox(box, cs, own);
+            if (el.tagName === 'I') {
+                copyIcon(el, box, own);
+                return;
+            }
+            el.childNodes.forEach((node) => {
+                if (node.nodeType === 3 && node.nodeValue.trim()) copyText(node, cs, own);
+                else if (node.nodeType === 1) walk(node, own);
+            });
+        }
+
+        document.querySelectorAll(ROOTS).forEach((root) => walk(root, 1));
+        pieces.sort((a, b) => a.layer - b.layer);
+        return { pieces, lines, sheets };
     }
 
     // where the weight of the page sits, so both arms of light land on screen
-    function centroidBearing(shards, hole) {
-        if (!shards.length) return Math.PI / 4;
-        let x = 0;
-        let y = 0;
-        shards.forEach((s) => { x += s.x; y += s.y; });
-        return Math.atan2(y / shards.length - hole.y, x / shards.length - hole.x);
+    function centroidBearing(pieces, hole) {
+        if (!pieces.length) return Math.PI / 4;
+        const x = pieces.reduce((sum, p) => sum + p.x, 0) / pieces.length;
+        const y = pieces.reduce((sum, p) => sum + p.y, 0) / pieces.length;
+        return Math.atan2(y - hole.y, x - hole.x);
     }
 
-    // full lean at the edges of the scene, none at the tear line
-    function leanAt(y, tear, reach) {
-        return Math.sin(Math.max(-1, Math.min(1, (y - tear) / reach)) * Math.PI / 2);
+    // everything about a fall that does not change while it runs
+    function plotFalls(pieces, hole, tear) {
+        const reach = pieces.reduce((max, p) => Math.max(max, Math.abs(p.y - tear)), 1);
+        pieces.forEach((p) => {
+            p.r = Math.hypot(p.x - hole.x, p.y - hole.y) || 0.001;
+            p.a = Math.atan2(p.y - hole.y, p.x - hole.x);
+        });
+        const farthest = pieces.reduce((max, p) => Math.max(max, p.r), 1);
+
+        pieces.forEach((p, i) => {
+            const deep = p.r / farthest;
+            // what is already close leaves first, so a line of text is drawn out end first
+            p.delay = LEAD * Math.pow(deep, 1.4);
+            // near end falls away at once, far end is held then snatched after it
+            p.bite = 1.3 + 1.2 * deep;
+            // full lean at the edges of the scene, none at the tear line
+            const lean = Math.sin(Math.max(-1, Math.min(1, (p.y - tear) / reach)) * Math.PI / 2);
+            // no two neighbours take the same thread, so the stream has texture
+            const wobble = 0.88 + 0.24 * (Math.sin(i * 12.9898) * 0.5 + 0.5);
+            // inner pieces wind hardest, so a block shears instead of sliding in whole
+            p.swirl = SWIRL * lean * wobble * (0.45 + 0.55 * (1 - deep));
+            p.spin = (lean < 0 ? -1 : 1) * (8 + (i * 37) % 14) * Math.PI / 180;
+            // a letter draws out into a thread, a slab of card is long already
+            p.grow = Math.max(1.5, Math.min(STRETCH, 260 / Math.max(p.width, p.height, 1)));
+            // fully drawn out by the time it fades, not once it can no longer be seen
+            p.full = Math.pow(0.86, p.bite);
+        });
     }
 
     // radius decays, the piece draws out towards the hole, far end trailing the near one
-    function infall(shard, hole, swirl, spin) {
-        const frames = [];
-        const s = shard.scale;
-        // fully drawn out by the time it fades, not once it can no longer be seen
-        const full = Math.pow(0.86, shard.bite);
+    function drawPiece(ctx, p, since, hole, dpr) {
+        const t = Math.max(0, (since - p.delay) / FALL);
+        if (t >= 1) return;
+        const pull = Math.pow(t, p.bite);
+        const along = 1 + p.grow * Math.pow(Math.min(1, pull / p.full), 1.5);
+        const across = Math.max(0.04, 1 - 0.96 * Math.pow(pull, 0.7));
+        // hangs behind its leading point instead of straddling it
+        const radius = p.r * (1 - pull) + (along - 1) * 3;
+        const angle = p.a + p.swirl * pull;
 
-        for (let i = 0; i <= STEPS; i++) {
-            const t = i / STEPS;
-            const pull = Math.pow(t, shard.bite);
-
-            const along = 1 + shard.grow * Math.pow(Math.min(1, pull / full), 1.5);
-            const across = Math.max(0.04, 1 - 0.96 * Math.pow(pull, 0.7));
-
-            // hangs behind its leading point instead of straddling it
-            const radius = shard.r * (1 - pull) + (along - 1) * 3;
-            const angle = shard.a + swirl * pull;
-            const deg = angle * 180 / Math.PI;
-
-            const dx = (hole.x + radius * Math.cos(angle) - shard.x) / s;
-            const dy = (hole.y + radius * Math.sin(angle) - shard.y) / s;
-
-            frames.push({
-                offset: t,
-                opacity: t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28),
-                transform:
-                    'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px) ' + shard.pre +
-                    'rotate(' + deg.toFixed(2) + 'deg) ' +
-                    'scale(' + along.toFixed(3) + ', ' + across.toFixed(3) + ') ' +
-                    'rotate(' + (-deg).toFixed(2) + 'deg) ' +
-                    'rotate(' + (spin * pull).toFixed(2) + 'deg)' + shard.post
-            });
+        ctx.globalAlpha = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.translate(hole.x + radius * Math.cos(angle), hole.y + radius * Math.sin(angle));
+        if (pull > 0) {
+            ctx.rotate(angle);
+            ctx.scale(along, across);
+            ctx.rotate(p.spin * pull - angle);
         }
-
-        return frames;
+        ctx.drawImage(
+            p.canvas,
+            p.sx * dpr, p.sy * dpr, p.width * dpr, p.height * dpr,
+            -p.width / 2, -p.height / 2, p.width, p.height
+        );
     }
 
-    // drawn inside the canvas by js/starfield.js, a transform would swing its edge into view
-    function windSky(hole, tear) {
-        const sky = document.querySelector('.stars-background');
-        if (!sky) return;
-
-        if (typeof window.collapseSky === 'function') {
-            window.collapseSky(hole.x, hole.y, SPAN + 160, tear);
-            return;
-        }
-
-        sky.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: SPAN + 160,
-            easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)',
-            fill: 'forwards'
+    function drawLines(ctx, lines, since, dpr) {
+        const left = 1 - since / LINES_FADE;
+        if (left <= 0) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineWidth = 1.25;
+        lines.forEach((line) => {
+            ctx.globalAlpha = line.alpha * left;
+            ctx.strokeStyle = line.colour;
+            ctx.beginPath();
+            ctx.moveTo(line.from.x, line.from.y);
+            ctx.lineTo(line.to.x, line.to.y);
+            ctx.stroke();
         });
     }
 
@@ -435,25 +444,21 @@
         return el;
     }
 
+    // light and dark round the hole, both on the compositor
     function collapse(hole, plane) {
         // conic gradients start at twelve, atan2 starts at three
         const axis = (plane * 180 / Math.PI + 90).toFixed(1) + 'deg';
-        const origin = hole.x.toFixed(1) + 'px ' + hole.y.toFixed(1) + 'px';
 
         // one wedge of light per arm, each wound the way its half of the page goes
-        [['bh-vortex', 118, 0.5], ['bh-vortex bh-vortex--over', -118, 0.34]].forEach((arm) => {
-            const light = veil(arm[0], hole);
+        [['bh-vortex', 118, 0.5], ['bh-vortex bh-vortex--over', -118, 0.34]].forEach(([name, turn, glow]) => {
+            const light = veil(name, hole);
             light.style.setProperty('--bh-axis', axis);
-            light.style.transformOrigin = origin;
+            light.style.transformOrigin = `${hole.x.toFixed(1)}px ${hole.y.toFixed(1)}px`;
             light.animate([
                 { opacity: 0, transform: 'rotate(0deg) scale(1)' },
-                { opacity: arm[2], offset: 0.45 },
-                { opacity: 0, transform: 'rotate(' + arm[1] + 'deg) scale(0.5)' }
-            ], {
-                duration: SPAN + 160,
-                easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)',
-                fill: 'forwards'
-            });
+                { opacity: glow, offset: 0.45 },
+                { opacity: 0, transform: `rotate(${turn}deg) scale(0.5)` }
+            ], { duration: SPAN + 160, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)', fill: 'forwards' });
         });
 
         veil('bh-collapse', hole).animate([
@@ -461,59 +466,21 @@
             { opacity: 0.2, offset: 0.55 },
             { opacity: 0.6, offset: 0.84 },
             { opacity: 1 }
-        ], {
-            duration: SPAN + 190,
-            easing: 'linear',
-            fill: 'forwards'
-        });
+        ], { duration: SPAN + 190, easing: 'linear', fill: 'forwards' });
     }
 
+    // throws before it touches the page if there is no canvas to be had
     function swallowPage(button, href) {
         const hole = centreOf(button);
-        document.body.classList.add('page-sucked');
-
-        const shards = collect(hole);
-        const farthest = shards.reduce((max, s) => Math.max(max, s.r), 1);
+        const { pieces, lines, sheets } = copyPage();
+        const dpr = sheets.dpr;
+        const { canvas: stage, ctx } = makeCanvas(document.createElement('canvas'), window.innerWidth, window.innerHeight, dpr);
+        stage.className = 'bh-stage';
 
         // the line the scene tears along, above it rides over the hole, below sinks under
-        const rows = shards.map((s) => s.y);
-        const tear = rows.length
-            ? (Math.min.apply(null, rows) + Math.max.apply(null, rows)) / 2
-            : window.innerHeight / 2;
-        const reach = shards.reduce((max, s) => Math.max(max, Math.abs(s.y - tear)), 1);
-
-        windSky(hole, tear);
-        collapse(hole, centroidBearing(shards, hole));
-
-        let first = null;
-
-        shards.forEach((shard, i) => {
-            const deep = shard.r / farthest;
-            // what is already close leaves first, so a line of text is drawn out end first
-            const delay = LEAD * Math.pow(deep, 1.4);
-            // near end falls away at once, far end is held then snatched after it
-            shard.bite = 1.3 + 1.2 * deep;
-
-            const lean = leanAt(shard.y, tear, reach);
-            // no two neighbours take the same thread, so the stream has texture
-            const wobble = 0.88 + 0.24 * (Math.sin(i * 12.9898) * 0.5 + 0.5);
-            // inner pieces wind hardest, so a block shears instead of sliding in whole
-            const swirl = SWIRL * lean * wobble * (0.45 + 0.55 * (1 - deep));
-            const spin = (lean < 0 ? -1 : 1) * (8 + (i * 37) % 14);
-
-            // a moving backdrop blur re-reads the whole page behind it every frame
-            shard.el.style.backdropFilter = 'none';
-            shard.el.style.webkitBackdropFilter = 'none';
-            shard.el.style.transformBox = shard.frame;
-            shard.el.style.transformOrigin = shard.origin;
-            const fall = shard.el.animate(infall(shard, hole, swirl, spin), {
-                duration: FALL,
-                delay: delay,
-                easing: 'linear',
-                fill: 'forwards'
-            });
-            first = first || fall;
-        });
+        const rows = pieces.map((p) => p.y);
+        const tear = rows.length ? (Math.min(...rows) + Math.max(...rows)) / 2 : window.innerHeight / 2;
+        plotFalls(pieces, hole, tear);
 
         let left = false;
         const leave = () => {
@@ -521,15 +488,34 @@
             left = true;
             window.location.href = href;
         };
+        // covers a tab whose frames stop coming
+        setTimeout(leave, SPAN + 1600);
 
-        // the fuse only covers a first frame that never comes, so drop it once one does
-        let fuse = setTimeout(leave, SPAN + (first ? 1600 : 200));
-        if (first) {
-            first.ready.then(() => requestAnimationFrame(() => {
-                clearTimeout(fuse);
-                fuse = setTimeout(leave, SPAN + 160);
-            })).catch(() => {});
-        }
+        const draw = (since) => {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, stage.width, stage.height);
+            drawLines(ctx, lines, since, dpr);
+            pieces.forEach((p) => drawPiece(ctx, p, since, hole, dpr));
+        };
+
+        // the copy lands exactly over the page, then the page goes
+        draw(0);
+        document.body.appendChild(stage);
+        document.body.classList.add('page-sucked');
+
+        let start = 0;
+        const frame = (now) => {
+            if (!start) {
+                // the clock starts once the copy is up, so the setup never eats into the fall
+                start = now;
+                collapse(hole, centroidBearing(pieces, hole));
+                if (typeof window.collapseSky === 'function') window.collapseSky(hole.x, hole.y, SPAN + 160, tear);
+            }
+            draw(now - start);
+            if (now - start < SPAN + 160) requestAnimationFrame(frame);
+            else leave();
+        };
+        requestAnimationFrame(frame);
     }
 
     // back out of a transition and bfcache hands the torn page straight back
@@ -549,11 +535,19 @@
 
             // reduced motion just gets the link
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            if (typeof Element.prototype.animate !== 'function') return;
-            if (document.body.classList.contains('page-sucked')) return;
+            // older browsers too
+            if (typeof Element.prototype.animate !== 'function' || !CanvasRenderingContext2D.prototype.roundRect) return;
 
-            e.preventDefault();
-            swallowPage(button, href);
+            if (document.body.classList.contains('page-sucked')) {
+                e.preventDefault();
+                return;
+            }
+            try {
+                swallowPage(button, href);
+                e.preventDefault();
+            } catch (err) {
+                // no animation then, the link still works
+            }
         });
     });
 })();

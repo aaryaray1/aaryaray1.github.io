@@ -507,6 +507,8 @@
         const p = Math.min((now - sinkAt) / sinkFor, 1);
 
         lctx.lineCap = 'round';
+        // one stroke per look instead of one per star
+        const trails = new Map();
 
         for (let i = 0; i < stars.length; i++) {
             const star = stars[i];
@@ -537,25 +539,36 @@
             const px = sink.x + kWas * (star.fc * cWas - star.fs * sWas);
             const py = sink.y + kWas * (star.fs * cWas + star.fc * sWas);
 
-            if (star.r > 1.35) {
+            // only the big ones keep a glow, each is an image drawn per frame
+            if (star.r > 2) {
                 const halo = star.r * 7 * (1 - pull * 0.6);
                 lctx.globalAlpha = a;
                 lctx.drawImage(glowSprite(star.c), x - halo, y - halo, halo * 2, halo * 2);
                 lctx.globalAlpha = 1;
             }
 
-            lctx.strokeStyle = 'rgba(' + star.c + ',' + a + ')';
-            lctx.lineWidth = Math.max(star.r * 2 * (1 - 0.45 * pull), 0.5);
-            lctx.beginPath();
-            lctx.moveTo(px, py);
-            lctx.lineTo(x, y);
-            lctx.stroke();
+            const shade = Math.ceil(a * 10) / 10;
+            const weight = Math.max(Math.round(star.r * 4 * (1 - 0.45 * pull)) / 2, 0.5);
+            const look = star.c + '|' + shade + '|' + weight;
+            let trail = trails.get(look);
+            if (!trail) {
+                trail = { colour: 'rgba(' + star.c + ',' + shade + ')', weight, path: new Path2D() };
+                trails.set(look, trail);
+            }
+            trail.path.moveTo(px, py);
+            trail.path.lineTo(x, y);
 
             // brightest keep their spikes a while, so nothing pops on handover
             if (star.r > 2.45 && pull < 0.3) {
                 paintSpikes(lctx, x, y, star.r * 6.5, a * 0.3 * (1 - pull / 0.3), star.c);
             }
         }
+
+        trails.forEach((trail) => {
+            lctx.strokeStyle = trail.colour;
+            lctx.lineWidth = trail.weight;
+            lctx.stroke(trail.path);
+        });
 
         paintVignette(lctx);
     }

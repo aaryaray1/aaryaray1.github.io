@@ -86,7 +86,7 @@ function crowding(figure, m) {
     const carriers = stars.filter((star) => !star.decorative);
     const gap = Math.min(...carriers.map((star) => nearestGap(star, carriers))) / m.unit;
     return layoutLabels(stars, m, m.vbWidth, m.vbHeight).conflicts * 100
-        + Math.max(0, STAR_HIT_RADIUS_PX * 2 - gap);
+        + Math.max(0, m.hitRadius / m.unit * 2 - gap);
 }
 
 // what is up right now goes first, then whatever reads cleanly at this size
@@ -187,6 +187,8 @@ const STAR_HALO_PX = 6;         // the glow around a star, which text must clear
 const GLYPH_HALF_EM = 0.33;
 const EDGE_PADDING_PX = 10;    // breathing room at the canvas edge
 
+const NARROW_PX = 600;
+
 // derives the viewBox and every metric from the real on-screen size
 function metricsFor(svg) {
     const box = svg.getBoundingClientRect();
@@ -196,23 +198,27 @@ function metricsFor(svg) {
     const vbHeight = 600;
     // viewBox units per screen pixel
     const unit = vbHeight / boxH;
+    // data-scale enlarges stars, targets and captions, less so on a phone
+    const extra = (Number(svg.dataset.scale) || 1) - 1;
+    const mark = unit * (1 + (boxW < NARROW_PX ? extra / 3 : extra));
     // must match the container aspect ratio, or preserveAspectRatio letterboxes it
     const vbWidth = Math.round(vbHeight * (boxW / boxH));
 
-    const labelSize = LABEL_SIZE_PX * unit;
+    const labelSize = LABEL_SIZE_PX * mark;
 
     return {
         unit,
+        mark,
         vbWidth,
         vbHeight,
-        starRadius: STAR_RADIUS_PX * unit,
-        hitRadius: STAR_HIT_RADIUS_PX * unit,
+        starRadius: STAR_RADIUS_PX * mark,
+        hitRadius: STAR_HIT_RADIUS_PX * mark,
         labelSize,
         labelCharHalf: labelSize * GLYPH_HALF_EM,
-        labelGapAbove: LABEL_GAP_ABOVE_PX * unit,
-        labelGapBelow: LABEL_GAP_BELOW_PX * unit,
-        labelGapSide: LABEL_GAP_SIDE_PX * unit,
-        starHalo: STAR_HALO_PX * unit,
+        labelGapAbove: LABEL_GAP_ABOVE_PX * mark,
+        labelGapBelow: LABEL_GAP_BELOW_PX * mark,
+        labelGapSide: LABEL_GAP_SIDE_PX * mark,
+        starHalo: STAR_HALO_PX * mark,
         edgePadding: EDGE_PADDING_PX * unit
     };
 }
@@ -454,7 +460,7 @@ function fitStars(figure, m) {
         ...star,
         tx: star.x * scale + offsetX,
         ty: star.y * scale + offsetY,
-        r: coreRadiusPx(star.mag) * m.unit
+        r: coreRadiusPx(star.mag) * m.mark
     }));
 }
 
@@ -497,7 +503,7 @@ function drawStar(svg, parent, star, index, m, hitRadius, place, options) {
         return;
     }
 
-    svgNode('circle', { ...at, r: Math.max(star.r + 5 * m.unit, m.starRadius), class: 'constellation-ring' }, group);
+    svgNode('circle', { ...at, r: Math.max(star.r + 5 * m.mark, m.starRadius), class: 'constellation-ring' }, group);
     const hit = svgNode('circle', { ...at, r: hitRadius, class: 'constellation-hit' }, group);
     svgNode('title', {}, hit).textContent = `${star.label}, on ${title}`;
 
@@ -649,7 +655,8 @@ function mountSky(svg, items, options = {}) {
         }
 
         const last = renderedSize.get(svg);
-        if (last && Math.abs(last.width - width) < 2 && Math.abs(last.height - height) < 2) return;
+        const sameScale = last && (last.width < NARROW_PX) === (width < NARROW_PX);
+        if (sameScale && Math.abs(last.width - width) < 2 && Math.abs(last.height - height) < 2) return;
 
         if (crowding(state.figure, metricsFor(svg)) > 0) rehangSky(svg);
         else renderConstellation(state.figure, svg, state.options, state.mountedAt);
