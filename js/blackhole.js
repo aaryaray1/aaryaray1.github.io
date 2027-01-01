@@ -322,9 +322,14 @@
         function copyBox(box, cs, alpha) {
             // a rule under a row is all there is to copy of it
             if (!isFilled(cs) && !(parseFloat(cs.borderLeftWidth) > 0)) {
-                const rule = (top) => cutAlone(CHIP, alpha, box.left, top, box.width, 3, (ctx) => paintBox(ctx, box, cs));
-                if (parseFloat(cs.borderTopWidth) > 0) rule(box.top - 1);
-                if (parseFloat(cs.borderBottomWidth) > 0) rule(box.bottom - 2);
+                const rule = (top, thick) => {
+                    // the line itself has to show, not just the room round it
+                    if (!thick || !onScreen(new DOMRect(box.left, top, box.width, thick))) return;
+                    cutAlone(CHIP, alpha, box.left, top - 1, box.width, thick + 2, (ctx) => paintBox(ctx, box, cs));
+                };
+                const under = parseFloat(cs.borderBottomWidth);
+                rule(box.top, parseFloat(cs.borderTopWidth));
+                rule(box.bottom - under, under);
                 return;
             }
             // a card comes apart in bands, a chip falls whole
